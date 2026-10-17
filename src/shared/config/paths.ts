@@ -1,0 +1,29 @@
+export const paths = {
+  home: '/',
+  login: '/login',
+  register: '/register',
+  profile: '/profile',
+  teams: '/teams',
+  team: (teamId: string) => `/teams/${teamId}`,
+  teamLineups: (teamId: string) => `/teams/${teamId}/lineups`,
+  lineup: (teamId: string, lineupId: string) => `/teams/${teamId}/lineups/${lineupId}`,
+  teamPolls: (teamId: string) => `/teams/${teamId}/polls`,
+  poll: (teamId: string, pollId: string) => `/teams/${teamId}/polls/${pollId}`,
+  teamMatches: (teamId: string) => `/teams/${teamId}/matches`,
+  match: (teamId: string, matchId: string) => `/teams/${teamId}/matches/${matchId}`,
+  teamStats: (teamId: string) => `/teams/${teamId}/stats`,
+  teamSettings: (teamId: string) => `/teams/${teamId}/settings`,
+  joinTeam: (token: string) => `/join/team/${token}`,
+  joinMatch: (token: string) => `/join/match/${token}`,
+  adminTeams: '/admin/teams',
+  adminUsers: '/admin/users',
+  adminRoles: '/admin/roles',
+} as const;
+
+/** Builds /login?returnUrl=… so the user comes back to where they were. */
+export const loginWithReturn = (returnUrl: string, page: 'login' | 'register' = 'login') =>
+  `${page === 'login' ? paths.login : paths.register}?returnUrl=${encodeURIComponent(returnUrl)}`;
+
+/** Only same-app relative paths are accepted as return targets. */
+export const safeReturnUrl = (value: string | null) =>
+  value && value.startsWith('/') && !value.startsWith('//') ? value : paths.home;
