@@ -1,0 +1,184 @@
+import type { QueryClient } from '@tanstack/react-query';
+import i18n from '@/shared/i18n';
+import { paths } from '@/shared/config/paths';
+import { PollPurpose, TeamRole } from '@/shared/domain/enums';
+import { lineupKeys } from '@/features/lineups/queries';
+import { matchKeys } from '@/features/matches/queries';
+import { pollKeys } from '@/features/polls/queries';
+import type { Poll } from '@/features/polls/types';
+import { statisticsKeys } from '@/features/statistics/queries';
+import { teamKeys } from '@/features/teams/queries';
+import type { TeamSummary } from '@/features/teams/types';
+import type { HubEventName, HubEvents } from './events';
+import { consumeOwnAction } from './ownActions';
+
+export interface RealtimeNotice {
+  message: string;
+  tone: 'info' | 'success' | 'warning';
+  action?: { label: string; to: string };
+}
+
+export interface RealtimeContext {
+  queryClient: QueryClient;
+  currentUserId: string | null;
+  notify: (notice: RealtimeNotice) => void;
+  /** The user was removed from this team while looking at it. */
+  onRemovedFromTeam: (teamId: string) => void;
+}
+
+type Handler<K extends HubEventName> = (payload: HubEvents[K], context: RealtimeContext) => void;
+type HandlerMap = { [K in HubEventName]: Handler<K> };
+
+const myTeams = (queryClient: QueryClient) => queryClient.getQueryData<TeamSummary[]>(teamKeys.mine()) ?? [];
+
+const coaches = (queryClient: QueryClient, teamId: string | null | undefined) =>
+  !!teamId && myTeams(queryClient).some((team) => team.id === teamId && team.myRole === TeamRole.HeadCoach);
+
+/** The team id the user belongs to among the given ones (for building links). */
+const myTeamAmong = (queryClient: QueryClient, ...teamIds: (string | null | undefined)[]) =>
+  teamIds.find((id) => !!id && myTeams(queryClient).some((team) => team.id === id)) ?? null;
+
+const invalidateMatch = (
+  queryClient: QueryClient,
+  { matchId, homeTeamId, awayTeamId }: { matchId: string; homeTeamId: string; awayTeamId: string | null },
+) => {
+  void queryClient.invalidateQueries({ queryKey: matchKeys.detail(matchId) });
+  void queryClient.invalidateQueries({ queryKey: matchKeys.teamLists(homeTeamId) });
+  if (awayTeamId) void queryClient.invalidateQueries({ queryKey: matchKeys.teamLists(awayTeamId) });
+  void queryClient.invalidateQueries({ queryKey: statisticsKeys.match(matchId) });
+};
+
+const invalidateTeamStatistics = (queryClient: QueryClient, ...teamIds: (string | null)[]) => {
+  for (const teamId of teamIds) {
+    if (teamId) void queryClient.invalidateQueries({ queryKey: statisticsKeys.team(teamId) });
+  }
+};
+
+/**
+ * What every hub event does to the UI: which cached queries become stale and which events are worth a toast.
+ * Events caused by the user's own action are not announced back to them.
+ */
+export const realtimeHandlers: HandlerMap = {
+  TeamUpdated: ({ teamId }, { queryClient }) => {
+    void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+    void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
+  },
+
+  MemberJoined: ({ teamId, userId, displayName }, { queryClient, currentUserId, notify }) => {
+    void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+    void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
+    if (userId !== currentUserId) {
+      notify({
+        tone: 'success',
+        message: i18n.t('realtime.memberJoined', { name: displayName }),
+        action: { label: i18n.t('realtime.open'), to: paths.team(teamId) },
+      });
+    }
+  },
+
+  MemberLeft: ({ teamId, userId, wasRemoved }, { queryClient, currentUserId, notify, onRemovedFromTeam }) => {
+    if (userId === currentUserId) {
+      queryClient.removeQueries({ queryKey: teamKeys.detail(teamId) });
+      void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
+      if (wasRemoved) {
+        notify({ tone: 'warning', message: i18n.t('realtime.removedFromTeam') });
+        onRemovedFromTeam(teamId);
+      }
+      return;
+    }
+    void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+    void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
+    void queryClient.invalidateQueries({ queryKey: lineupKeys.all(teamId) });
+  },
+
+  LineupChanged: ({ teamId, lineupId, isDeleted }, { queryClient }) => {
+    void queryClient.invalidateQueries({ queryKey: lineupKeys.list(teamId) });
+    if (isDeleted) {
+      queryClient.removeQueries({ queryKey: lineupKeys.detail(teamId, lineupId) });
+    } else {
+      void queryClient.invalidateQueries({ queryKey: lineupKeys.detail(teamId, lineupId) });
+    }
+  },
+
+  PollOpened: ({ pollId, teamId, title }, { queryClient, notify }) => {
+    void queryClient.invalidateQueries({ queryKey: pollKeys.lists(teamId) });
+    if (!coaches(queryClient, teamId)) {
+      notify({
+        tone: 'info',
+        message: i18n.t('realtime.pollOpened', { title }),
+        action: { label: i18n.t('realtime.vote'), to: paths.poll(teamId, pollId) },
+      });
+    }
+  },
+
+  PollBallotSubmitted: ({ pollId, teamId, ballotCount }, { queryClient }) => {
+    // Live turnout without refetching the whole poll.
+    queryClient.setQueryData<Poll>(pollKeys.detail(pollId), (poll) => (poll ? { ...poll, ballotCount } : poll));
+    void queryClient.invalidateQueries({ queryKey: pollKeys.lists(teamId) });
+  },
+
+  PollClosed: ({ pollId, teamId, purpose, matchId }, { queryClient, notify }) => {
+    void queryClient.invalidateQueries({ queryKey: pollKeys.detail(pollId) });
+    void queryClient.invalidateQueries({ queryKey: pollKeys.results(pollId) });
+    void queryClient.invalidateQueries({ queryKey: pollKeys.lists(teamId) });
+    invalidateTeamStatistics(queryClient, teamId);
+    if (matchId) void queryClient.invalidateQueries({ queryKey: statisticsKeys.match(matchId) });
+    if (purpose === PollPurpose.SkillAssessment) {
+      // New skill ratings: player cards, lineup ratings and suggestions change.
+      void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
+      void queryClient.invalidateQueries({ queryKey: lineupKeys.all(teamId) });
+    }
+    if (!coaches(queryClient, teamId)) {
+      notify({
+        tone: 'success',
+        message: i18n.t('realtime.pollClosed'),
+        action: { label: i18n.t('realtime.open'), to: paths.poll(teamId, pollId) },
+      });
+    }
+  },
+
+  MatchScheduled: (payload, { queryClient, notify }) => {
+    invalidateMatch(queryClient, payload);
+    if (coaches(queryClient, payload.homeTeamId)) {
+      notify({
+        tone: 'success',
+        message: i18n.t('realtime.matchScheduled'),
+        action: { label: i18n.t('realtime.open'), to: paths.match(payload.homeTeamId, payload.matchId) },
+      });
+    }
+  },
+
+  MatchUpdated: (payload, { queryClient }) => invalidateMatch(queryClient, payload),
+
+  MatchResultProposed: (payload, { queryClient, notify }) => {
+    invalidateMatch(queryClient, payload);
+    const confirmingTeam = payload.proposedByTeamId === payload.homeTeamId ? payload.awayTeamId : payload.homeTeamId;
+    if (coaches(queryClient, confirmingTeam)) {
+      notify({
+        tone: 'warning',
+        message: i18n.t('realtime.matchResultProposed', { home: payload.homeScore, away: payload.awayScore }),
+        action: { label: i18n.t('realtime.open'), to: paths.match(confirmingTeam, payload.matchId) },
+      });
+    }
+  },
+
+  MatchCompleted: (payload, { queryClient, notify }) => {
+    invalidateMatch(queryClient, payload);
+    invalidateTeamStatistics(queryClient, payload.homeTeamId, payload.awayTeamId);
+    if (consumeOwnAction(`MatchCompleted:${payload.matchId}`)) return;
+    const teamId = myTeamAmong(queryClient, payload.homeTeamId, payload.awayTeamId);
+    notify({
+      tone: 'success',
+      message: i18n.t('realtime.matchCompleted', { home: payload.homeScore, away: payload.awayScore }),
+      action: teamId ? { label: i18n.t('realtime.open'), to: paths.match(teamId, payload.matchId) } : undefined,
+    });
+  },
+
+  MatchCancelled: (payload, { queryClient, notify }) => {
+    invalidateMatch(queryClient, payload);
+    const otherTeam = payload.cancelledByTeamId === payload.homeTeamId ? payload.awayTeamId : payload.homeTeamId;
+    if (myTeamAmong(queryClient, otherTeam) && !coaches(queryClient, payload.cancelledByTeamId)) {
+      notify({ tone: 'warning', message: i18n.t('realtime.matchCancelled') });
+    }
+  },
+};

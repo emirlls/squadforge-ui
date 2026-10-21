@@ -1,0 +1,164 @@
+import { lazy, Suspense, type ComponentType } from 'react';
+import { createBrowserRouter } from 'react-router';
+import {
+  IdentityPermissions,
+  LineupPermissions,
+  MatchPermissions,
+  PollPermissions,
+  StatisticsPermissions,
+  TeamPermissions,
+} from '@/shared/domain/permissions';
+import { PageLoader } from '@/shared/ui/Spinner';
+import { AppShell } from '../layouts/AppShell';
+import { AuthLayout } from '../layouts/AuthLayout';
+import { PublicLayout } from '../layouts/PublicLayout';
+import { RootLayout } from '../layouts/RootLayout';
+import { NotFoundPage, RouteErrorPage } from '../pages/StatusPages';
+import { AdminIndexRedirect } from './AdminIndexRedirect';
+import { GuestOnly, RequireAuth, RequirePermission } from './guards';
+
+/** Code-split page: each route downloads its own chunk on first visit. */
+const page = (load: () => Promise<{ default: ComponentType }>) => {
+  const Page = lazy(load);
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <Page />
+    </Suspense>
+  );
+};
+
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <GuestOnly />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: '/login', element: page(() => import('@/features/auth/pages/LoginPage')) },
+              { path: '/register', element: page(() => import('@/features/auth/pages/RegisterPage')) },
+            ],
+          },
+        ],
+      },
+      {
+        element: <PublicLayout />,
+        children: [
+          // Anonymous preview; joining asks the visitor to sign in first.
+          { path: '/join/team/:token', element: page(() => import('@/features/invitations/pages/JoinTeamPage')) },
+          {
+            path: '/join/match/:token',
+            element: (
+              <RequireAuth>
+                <RequirePermission permission={MatchPermissions.Default}>
+                  {page(() => import('@/features/matches/pages/JoinMatchPage'))}
+                </RequirePermission>
+              </RequireAuth>
+            ),
+          },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppShell />,
+            errorElement: <RouteErrorPage />,
+            children: [
+              { index: true, element: page(() => import('@/features/dashboard/pages/DashboardPage')) },
+              { path: '/profile', element: page(() => import('@/features/auth/pages/ProfilePage')) },
+              {
+                path: '/teams',
+                element: <RequirePermission permission={TeamPermissions.Default} />,
+                children: [
+                  { index: true, element: page(() => import('@/features/teams/pages/MyTeamsPage')) },
+                  {
+                    path: ':teamId',
+                    element: page(() => import('@/features/teams/pages/TeamLayout')),
+                    children: [
+                      { index: true, element: page(() => import('@/features/teams/pages/SquadPage')) },
+                      {
+                        path: 'lineups',
+                        element: <RequirePermission permission={LineupPermissions.Default} />,
+                        children: [
+                          { index: true, element: page(() => import('@/features/lineups/pages/LineupsPage')) },
+                          { path: ':lineupId', element: page(() => import('@/features/lineups/pages/LineupEditorPage')) },
+                        ],
+                      },
+                      {
+                        path: 'polls',
+                        element: <RequirePermission permission={PollPermissions.Default} />,
+                        children: [
+                          { index: true, element: page(() => import('@/features/polls/pages/PollsPage')) },
+                          { path: ':pollId', element: page(() => import('@/features/polls/pages/PollDetailPage')) },
+                        ],
+                      },
+                      {
+                        path: 'matches',
+                        element: <RequirePermission permission={MatchPermissions.Default} />,
+                        children: [
+                          { index: true, element: page(() => import('@/features/matches/pages/MatchesPage')) },
+                          { path: ':matchId', element: page(() => import('@/features/matches/pages/MatchDetailPage')) },
+                        ],
+                      },
+                      {
+                        path: 'stats',
+                        element: (
+                          <RequirePermission permission={StatisticsPermissions.Default}>
+                            {page(() => import('@/features/statistics/pages/TeamStatsPage'))}
+                          </RequirePermission>
+                        ),
+                      },
+                      {
+                        path: 'settings',
+                        element: (
+                          <RequirePermission permission={TeamPermissions.Update}>
+                            {page(() => import('@/features/teams/pages/TeamSettingsPage'))}
+                          </RequirePermission>
+                        ),
+                      },
+                    ],
+                  },
+                ],
+              },
+              {
+                path: '/admin',
+                children: [
+                  { index: true, element: <AdminIndexRedirect /> },
+                  {
+                    path: 'users',
+                    element: (
+                      <RequirePermission permission={IdentityPermissions.Users.Default}>
+                        {page(() => import('@/features/admin/pages/AdminUsersPage'))}
+                      </RequirePermission>
+                    ),
+                  },
+                  {
+                    path: 'roles',
+                    element: (
+                      <RequirePermission permission={IdentityPermissions.Roles.Default}>
+                        {page(() => import('@/features/admin/pages/AdminRolesPage'))}
+                      </RequirePermission>
+                    ),
+                  },
+                  {
+                    path: 'teams',
+                    element: (
+                      <RequirePermission permission={TeamPermissions.ViewAll}>
+                        {page(() => import('@/features/admin/pages/AdminTeamsPage'))}
+                      </RequirePermission>
+                    ),
+                  },
+                ],
+              },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);
