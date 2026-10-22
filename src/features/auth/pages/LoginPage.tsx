@@ -41,6 +41,9 @@ export default function LoginPage() {
 
   const returnUrl = params.get('returnUrl');
   const registerHref = returnUrl ? `${paths.register}?returnUrl=${encodeURIComponent(returnUrl)}` : paths.register;
+  const forgotHref = returnUrl
+    ? `${paths.forgotPassword}?returnUrl=${encodeURIComponent(returnUrl)}`
+    : paths.forgotPassword;
 
   // OpenIddict's wrong-credentials description is not localized by the API; other invalid_grant reasons
   // (locked out, not allowed) keep the server's text.
@@ -77,6 +80,11 @@ export default function LoginPage() {
         <Field label={t('auth.password')} error={errors.password?.message}>
           <PasswordInput autoComplete="current-password" {...register('password')} />
         </Field>
+        <div className="-mt-2 text-right">
+          <Link to={forgotHref} className="text-sm font-medium text-primary hover:underline">
+            {t('auth.forgotPassword')}
+          </Link>
+        </div>
         <Button type="submit" size="lg" className="w-full" loading={login.isPending}>
           {!login.isPending && <LogIn />}
           {login.isPending ? t('auth.signingIn') : t('auth.signIn')}

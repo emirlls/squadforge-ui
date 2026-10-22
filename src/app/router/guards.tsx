@@ -34,7 +34,7 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
   return children ?? <Outlet />;
 }
 
-/** Login/register: signed-in users go straight to where they were heading. */
+/** Login/register/password reset: signed-in users go straight to where they were heading. */
 export function GuestOnly() {
   const authenticated = useIsAuthenticated();
   const [params] = useSearchParams();

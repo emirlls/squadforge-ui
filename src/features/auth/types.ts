@@ -53,3 +53,20 @@ export interface ChangePasswordInput {
   currentPassword: string;
   newPassword: string;
 }
+
+/** ABP Account SendPasswordResetCodeDto (appName is added by the API client). */
+export interface SendPasswordResetCodeInput {
+  email: string;
+  /** Appended to the emailed link, so the user can continue where they were after signing in again. */
+  returnUrl?: string;
+}
+
+/** The userId / resetToken pair from the emailed reset link. */
+export interface PasswordResetToken {
+  userId: string;
+  resetToken: string;
+}
+
+export interface ResetPasswordInput extends PasswordResetToken {
+  password: string;
+}

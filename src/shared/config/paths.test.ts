@@ -9,7 +9,17 @@ describe('return urls', () => {
   it('rejects anything that could leave the app (open redirect)', () => {
     expect(safeReturnUrl('https://evil.example')).toBe('/');
     expect(safeReturnUrl('//evil.example')).toBe('/');
+    expect(safeReturnUrl('/\\evil.example')).toBe('/');
+    expect(safeReturnUrl('\\\\evil.example')).toBe('/');
+    expect(safeReturnUrl('/\t/evil.example')).toBe('/');
+    expect(safeReturnUrl('evil.example')).toBe('/');
+    expect(safeReturnUrl('')).toBe('/');
     expect(safeReturnUrl(null)).toBe('/');
+  });
+
+  it('keeps the root and paths that merely contain a backslash later on', () => {
+    expect(safeReturnUrl('/')).toBe('/');
+    expect(safeReturnUrl('/teams/a\\b')).toBe('/teams/a\\b');
   });
 
   it('builds login and register links with the encoded target', () => {
