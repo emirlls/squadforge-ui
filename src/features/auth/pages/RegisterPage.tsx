@@ -1,15 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { UserPlus } from 'lucide-react';
+import { MailCheck, UserPlus } from 'lucide-react';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
-import { paths } from '@/shared/config/paths';
+import { paths, safeReturnUrl } from '@/shared/config/paths';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button } from '@/shared/ui/Button';
 import { Field, FormError, Input } from '@/shared/ui/Form';
+import { AuthNotice } from '../components/AuthNotice';
 import { PasswordInput } from '../components/PasswordInput';
+import { ResendConfirmationButton } from '../components/ResendConfirmationButton';
 import { useRegister } from '../queries';
 import { passwordSchema } from '../validation';
 
@@ -51,6 +53,38 @@ export default function RegisterPage() {
 
   const returnUrl = params.get('returnUrl');
   const loginHref = returnUrl ? `${paths.login}?returnUrl=${encodeURIComponent(returnUrl)}` : paths.login;
+  // Travels into the confirmation mail, so e.g. an invitation opens again after confirming and signing in.
+  const mailReturnUrl = returnUrl ? safeReturnUrl(returnUrl) : undefined;
+
+  if (registerAccount.isSuccess) {
+    const email = registerAccount.variables.emailAddress;
+    return (
+      <div>
+        <h1 className="font-display text-4xl font-extrabold tracking-wide uppercase">{t('auth.registeredTitle')}</h1>
+        <p className="mt-1.5 text-sm text-muted">{t('auth.registeredSubtitle')}</p>
+
+        <div className="mt-6 space-y-4">
+          <AuthNotice icon={<MailCheck />} title={t('auth.confirmationSentTitle')}>
+            {t('auth.confirmationSentText', { email })}
+          </AuthNotice>
+          <ResendConfirmationButton
+            userNameOrEmail={email}
+            returnUrl={mailReturnUrl}
+            justSent={registerAccount.data.mailSent}
+            size="lg"
+            className="w-full"
+          />
+        </div>
+
+        <p className="mt-6 text-center text-sm text-muted">
+          {t('auth.confirmedAlready')}{' '}
+          <Link to={loginHref} className="font-semibold text-primary hover:underline">
+            {t('auth.goToLogin')}
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -61,7 +95,7 @@ export default function RegisterPage() {
         className="mt-6 space-y-4"
         noValidate
         onSubmit={handleSubmit(({ userName, emailAddress, password }) =>
-          registerAccount.mutate({ userName, emailAddress, password }),
+          registerAccount.mutate({ userName, emailAddress, password, returnUrl: mailReturnUrl }),
         )}
       >
         <FormError message={registerAccount.error?.message} />

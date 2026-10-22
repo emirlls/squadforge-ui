@@ -99,7 +99,19 @@ export const tr = {
     sessionExpired: 'Oturumun sona erdi, lütfen tekrar giriş yap.',
     loggedOut: 'Çıkış yapıldı.',
     welcome: 'Hoş geldin, {{name}}!',
-    accountCreated: 'Hesabın oluşturuldu.',
+    registeredTitle: 'Son bir adım kaldı',
+    registeredSubtitle: 'Giriş yapmadan önce e-posta adresini doğrulaman gerekiyor.',
+    confirmationSentTitle: 'E-postanı kontrol et',
+    confirmationSentText:
+      '{{email}} adresine bir doğrulama bağlantısı gönderdik. Bağlantı 24 saat geçerli; birkaç dakika içinde gelmezse spam klasörüne de bak.',
+    confirmationMailFailed: 'Doğrulama e-postası şu an gönderilemedi. Birazdan tekrar göndermeyi dene.',
+    resendConfirmation: 'Doğrulama e-postasını tekrar gönder',
+    resendConfirmationIn: 'Tekrar gönder ({{count}} sn)',
+    confirmationResent: 'Hesabın doğrulama bekliyorsa e-posta adresine yeni bir bağlantı gönderdik.',
+    confirmedAlready: 'Adresini doğruladın mı?',
+    emailNotConfirmedTitle: 'Önce e-postanı doğrula',
+    emailNotConfirmedText:
+      'Giriş yapabilmen için sana gönderdiğimiz bağlantıyla e-posta adresini doğrulaman gerekiyor. Bağlantıyı bulamıyorsan yenisini gönderebiliriz.',
     forgotPassword: 'Şifremi unuttum',
     forgotTitle: 'Şifreni mi unuttun?',
     forgotSubtitle: 'Hesabının e-posta adresini yaz, şifreni yenilemen için sana bir bağlantı gönderelim.',
@@ -120,6 +132,15 @@ export const tr = {
     resetLinkInvalidText:
       'Şifre yenileme bağlantıları tek kullanımlıktır ve bir süre sonra geçerliliğini yitirir. Yeni bir bağlantı isteyebilirsin.',
     requestNewLink: 'Yeni bağlantı iste',
+    confirmEmailTitle: 'E-posta doğrulama',
+    confirmingEmail: 'E-posta adresin doğrulanıyor…',
+    emailConfirmedTitle: 'E-posta adresin doğrulandı',
+    emailConfirmedText: 'Artık giriş yapıp takımına dönebilirsin.',
+    emailConfirmedSignedInText: 'Hesabın bu adresle kullanıma hazır, kaldığın yerden devam edebilirsin.',
+    continue: 'Devam et',
+    confirmLinkInvalidTitle: 'Bağlantı geçersiz ya da süresi dolmuş',
+    confirmLinkInvalidText:
+      'Doğrulama bağlantıları 24 saat geçerli. Kullanıcı adını ya da e-posta adresini yaz, sana yenisini gönderelim.',
     heroTitle: 'Kadronu kur.\nSahaya hükmet.',
     heroText:
       'Takımını oluştur, davet linkiyle arkadaşlarını topla, gerçek dizilişlerle kadroyu kur. Yetenekleri takım oylasın, maç sonu ödülleri sen dağıt.',
@@ -623,6 +644,9 @@ export const tr = {
     surname: 'Soyad',
     phoneNumber: 'Telefon',
     updated: 'Profil güncellendi',
+    emailChangedTitle: 'Yeni adresini doğrula',
+    emailChangedText:
+      '{{email}} adresine bir doğrulama bağlantısı gönderdik. Bir sonraki girişinden önce bu adresi doğrulaman gerekiyor.',
     changePassword: 'Şifre değiştir',
     currentPassword: 'Mevcut şifre',
     newPassword: 'Yeni şifre',

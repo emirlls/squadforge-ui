@@ -9,9 +9,12 @@ import { accountApi } from './api';
 import type {
   ApplicationConfiguration,
   ChangePasswordInput,
+  ConfirmEmailInput,
   PasswordResetToken,
+  Profile,
   RegisterInput,
   ResetPasswordInput,
+  SendEmailConfirmationInput,
   SendPasswordResetCodeInput,
   UpdateProfileInput,
 } from './types';
@@ -82,18 +85,27 @@ export const useLogin = () => {
   });
 };
 
+/**
+ * Creates the account and mails its confirmation link. Signing in has to wait for the confirmation, so no
+ * session is started here.
+ */
 export const useRegister = () => {
-  const queryClient = useQueryClient();
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: async (input: RegisterInput) => {
+    mutationFn: async ({ returnUrl, ...input }: RegisterInput & { returnUrl?: string }) => {
       await accountApi.register(input);
-      await tokenManager.signIn(input.userName, input.password);
-      queryClient.removeQueries();
-      return queryClient.fetchQuery(applicationConfigurationQuery(true));
+      // The account exists from here on: a failed mail must not look like a failed sign-up (the user can resend).
+      const mailSent = await accountApi
+        .sendEmailConfirmation({ userNameOrEmail: input.emailAddress, returnUrl })
+        .then(
+          () => true,
+          () => false,
+        );
+      return { mailSent };
     },
-    onSuccess: (configuration) =>
-      toast.success(t('auth.accountCreated'), { description: t('auth.welcome', { name: displayName(configuration) }) }),
+    onSuccess: ({ mailSent }) => {
+      if (!mailSent) toast.error(t('auth.confirmationMailFailed'));
+    },
     meta: { silentError: true },
   });
 };
@@ -126,8 +138,16 @@ export const useUpdateProfile = () => {
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => accountApi.updateProfile(input),
     onSuccess: (profile) => {
+      const previous = queryClient.getQueryData<Profile>(authKeys.profile());
       queryClient.setQueryData(authKeys.profile(), profile);
       void queryClient.invalidateQueries({ queryKey: ['application-configuration'] });
+      // A new address is unconfirmed and gets a link; this session lasts, but the next sign-in needs the link.
+      if (previous && previous.email.toLowerCase() !== profile.email.toLowerCase()) {
+        toast.info(t('profile.emailChangedTitle'), {
+          description: t('profile.emailChangedText', { email: profile.email }),
+          duration: 12_000,
+        });
+      }
     },
     meta: { successMessage: t('profile.updated') },
   });
@@ -164,3 +184,18 @@ export const useResetPassword = () => {
     meta: { successMessage: t('auth.passwordResetDone'), silentError: true },
   });
 };
+
+/** The answer never tells whether the account exists or still needs confirming, so the toast stays neutral. */
+export const useSendEmailConfirmation = () => {
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (input: SendEmailConfirmationInput) => accountApi.sendEmailConfirmation(input),
+    meta: { successMessage: t('auth.confirmationResent') },
+  });
+};
+
+export const useConfirmEmail = () =>
+  useMutation({
+    mutationFn: (input: ConfirmEmailInput) => accountApi.confirmEmail(input),
+    meta: { silentError: true },
+  });

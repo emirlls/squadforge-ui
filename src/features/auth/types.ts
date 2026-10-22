@@ -70,3 +70,15 @@ export interface PasswordResetToken {
 export interface ResetPasswordInput extends PasswordResetToken {
   password: string;
 }
+
+export interface SendEmailConfirmationInput {
+  userNameOrEmail: string;
+  /** Appended to the emailed link, so the user lands back there (e.g. on an invitation) after signing in. */
+  returnUrl?: string;
+}
+
+/** The userId / token pair from the emailed confirmation link. */
+export interface ConfirmEmailInput {
+  userId: string;
+  token: string;
+}

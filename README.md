@@ -90,7 +90,7 @@ Bağımlılık yönü: `app → features → shared`. `shared` hiçbir özelliğ
 
 ## Kimlik doğrulama ve yetkilendirme
 
-- **Giriş:** OpenIddict password grant (`POST /connect/token`, `scope=SquadForge offline_access`). Kayıt `POST /api/account/register` ile yapılır, ardından otomatik giriş yapılır.
+- **Giriş:** OpenIddict password grant (`POST /connect/token`, `scope=SquadForge offline_access`). Kayıt `POST /api/account/register` ile yapılır, otomatik giriş yapılmaz: hesap, `send-email-confirmation` ile gönderilen `/confirm-email` bağlantısı açılana kadar giriş yapamaz. Kayıt sayfasındaki `returnUrl` (ör. davet linki) bu bağlantıya taşınır ve doğrulamadan sonraki girişte kullanılır.
 - **Token yenileme:** Erişim token'ı bitmeden 60 sn önce `refresh_token` grant ile yenilenir. Eşzamanlı istekler tek yenileme isteğini paylaşır; sekmeler arası Web Locks ile sıralanır (OpenIddict refresh token'ları döndürür, aynı token iki kez kullanılmaz). 401 alan istek bir kez yenilenmiş token ile tekrar denenir; yenileme reddedilirse oturum biter ve kullanıcı `returnUrl` ile giriş sayfasına döner.
 - **Çıkış:** Oturum önce yerelde kapanır, sonra erişim ve yenileme token'ları `/connect/revocat` ile iptal edilir.
 - **Yetkiler:** `/api/abp/application-configuration` → `auth.grantedPolicies`. API her endpoint'te `[Authorize(...)]` uygular; arayüz aynı yetkilerle rota guard'ları (`RequirePermission`), sekmeleri ve butonları (`<Can>`, `usePermissions`) yönetir. Teknik direktörlük gibi alan kuralları (ör. yalnızca TD diziliş düzenler) yetkiyle birlikte kontrol edilir.
