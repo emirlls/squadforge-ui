@@ -1,6 +1,7 @@
 {
   "name": "squadforge-ui",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "type": "module",
   "engines": {

@@ -19,3 +19,8 @@ npm-debug.log*
 *.suo
 *.sln
 *.sw?
+
+# Archives may hold server secrets; keep them out of git. (.env.production is public and stays tracked.)
+*.tar.gz
+*.tgz
+squadforge-secrets*
