@@ -18,6 +18,7 @@ export interface HubEvents {
     closesAt: string;
   };
   PollBallotSubmitted: { pollId: string; teamId: string; ballotCount: number };
+  PollCandidatesAdded: { pollId: string; teamId: string; candidateMemberIds: string[] };
   PollClosed: { pollId: string; teamId: string; matchId: string | null; purpose: PollPurpose; status: PollStatus };
   MatchScheduled: { matchId: string; homeTeamId: string; awayTeamId: string; kickoffAt: string | null };
   MatchUpdated: { matchId: string; homeTeamId: string; awayTeamId: string | null; updatedByTeamId: string };

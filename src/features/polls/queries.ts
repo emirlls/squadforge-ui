@@ -86,6 +86,16 @@ export const useExtendPollDeadline = (pollId: string) => {
   });
 };
 
+export const useAddPollCandidates = (pollId: string) => {
+  const after = useAfterPollChange();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (memberIds: string[]) => pollApi.addCandidates(pollId, memberIds),
+    onSuccess: after,
+    meta: { successMessage: t('polls.candidatesAdded') },
+  });
+};
+
 /** Closing a skill assessment changes ratings, so the squad and lineups are refreshed too. */
 const useInvalidateAfterPollEnd = () => {
   const queryClient = useQueryClient();

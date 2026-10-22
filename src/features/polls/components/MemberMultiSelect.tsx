@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatRating } from '@/shared/lib/format';
@@ -9,6 +10,8 @@ interface Option {
   name: string;
   hint?: string;
   rating?: number;
+  /** Shown next to the name, e.g. a "just joined" mark. */
+  badge?: ReactNode;
 }
 
 /** Grid of selectable players with a select-all toggle. */
@@ -58,6 +61,7 @@ export const MemberMultiSelect = ({
                 <span className="block truncate text-sm font-medium">{option.name}</span>
                 {option.hint && <span className="block text-xs text-muted">{option.hint}</span>}
               </span>
+              {option.badge}
               {option.rating != null && <span className="text-xs text-muted tabular">{formatRating(option.rating)}</span>}
               <span
                 className={cn(

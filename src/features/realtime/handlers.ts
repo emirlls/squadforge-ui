@@ -117,6 +117,12 @@ export const realtimeHandlers: HandlerMap = {
     void queryClient.invalidateQueries({ queryKey: pollKeys.lists(teamId) });
   },
 
+  PollCandidatesAdded: ({ pollId, teamId }, { queryClient }) => {
+    // New names on the ballot, and with restricted voting the added members may now vote.
+    void queryClient.invalidateQueries({ queryKey: pollKeys.detail(pollId) });
+    void queryClient.invalidateQueries({ queryKey: pollKeys.lists(teamId) });
+  },
+
   PollClosed: ({ pollId, teamId, purpose, matchId }, { queryClient, notify }) => {
     void queryClient.invalidateQueries({ queryKey: pollKeys.detail(pollId) });
     void queryClient.invalidateQueries({ queryKey: pollKeys.results(pollId) });
