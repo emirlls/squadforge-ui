@@ -13,7 +13,14 @@ import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import '@/shared/i18n';
 import './index.css';
+import { reloadForNewBuild } from '@/shared/lib/staleBuild';
 import { App } from './app/App';
+
+// Vite reports a chunk that failed to load (typically a tab opened before a deploy) here; loading the new build
+// beats showing an error. The route error page covers imports that do not go through Vite's preload helper.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadForNewBuild()) event.preventDefault();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
