@@ -1,4 +1,4 @@
-import { ArrowLeft, Ban, CalendarClock, Flag, Info, Swords, Users } from 'lucide-react';
+import { ArrowLeft, Ban, CalendarClock, Flag, Info, Swords, UserPlus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { usePermissions } from '@/features/auth/queries';
@@ -12,10 +12,12 @@ import { Button, ButtonLink } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
 import { useConfirm } from '@/shared/ui/ConfirmDialog';
 import { EmptyState, ErrorState, SectionTitle, Skeleton } from '@/shared/ui/States';
+import { AddCandidatesCard } from '../components/AddCandidatesCard';
 import { BallotForm } from '../components/BallotForm';
 import { ExtendDeadlineDialog } from '../components/ExtendDeadlineDialog';
 import { PollPurposeBadge, PollStatusBadge } from '../components/PollBadges';
 import { PollResults } from '../components/PollResults';
+import { candidatesToRevisit } from '../model/candidates';
 import { useCancelPoll, useClosePoll, usePoll, usePollResults } from '../queries';
 import type { Poll } from '../types';
 
@@ -55,6 +57,24 @@ function ManageActions({ poll }: { poll: Poll }) {
         <Ban /> {t('polls.cancel')}
       </Button>
     </div>
+  );
+}
+
+/** The ballot replaces the previous answers, so a voter can still rate candidates added after they voted. */
+function NewCandidatesHint({ poll }: { poll: Poll }) {
+  const { t } = useTranslation();
+  const { team, myMember } = useTeamContext();
+  const added = candidatesToRevisit(poll, team.members, myMember?.id ?? null);
+  if (added.length === 0) return null;
+
+  return (
+    <p className="-mt-2 mb-4 flex items-center gap-2 text-sm text-info">
+      <UserPlus className="size-4 shrink-0" />
+      {t('polls.newCandidatesHint', {
+        count: added.length,
+        names: added.map((c) => c.displayName).join(', '),
+      })}
+    </p>
   );
 }
 
@@ -109,6 +129,8 @@ function PollView({ poll }: { poll: Poll }) {
         </Card>
       </div>
 
+      {canManage && <AddCandidatesCard poll={poll} members={team.members} />}
+
       {poll.status === PollStatus.Cancelled ? (
         <EmptyState icon={<Ban />} title={t('enums.pollStatus.3')} description={t('polls.cancelText')} />
       ) : isOpen ? (
@@ -119,6 +141,7 @@ function PollView({ poll }: { poll: Poll }) {
               <p className="-mt-1 mb-4 flex items-center gap-2 text-sm text-muted">
                 <Info className="size-4 shrink-0" /> {t('polls.ballotHint')}
               </p>
+              <NewCandidatesHint poll={poll} />
               <BallotForm poll={poll} myMemberId={myMember?.id ?? null} />
             </div>
           ) : (

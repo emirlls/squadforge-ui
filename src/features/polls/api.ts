@@ -26,6 +26,9 @@ export const pollApi = {
 
   submitBallot: (pollId: string, answers: PollAnswer[]) => api.put<Poll>(`${polls}/${pollId}/ballot`, { answers }),
   extendDeadline: (pollId: string, closesAt: string) => api.put<Poll>(`${polls}/${pollId}/deadline`, { closesAt }),
+  /** Members already in the poll are skipped. */
+  addCandidates: (pollId: string, memberIds: string[]) =>
+    api.post<Poll>(`${polls}/${pollId}/candidates`, { memberIds }),
   close: (pollId: string) => api.post<PollResult>(`${polls}/${pollId}/close`),
   cancel: (pollId: string) => api.post<void>(`${polls}/${pollId}/cancel`),
 };
