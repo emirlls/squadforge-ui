@@ -27,4 +27,5 @@ export const storageKeys = {
   session: 'squadforge.session',
   language: 'squadforge.lang',
   theme: 'squadforge.theme',
+  staleBuildReload: 'squadforge.staleBuildReload',
 } as const;

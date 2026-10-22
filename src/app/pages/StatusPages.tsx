@@ -1,10 +1,12 @@
 import { Home, ShieldOff, TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { getErrorMessage } from '@/shared/api/errors';
 import { paths } from '@/shared/config/paths';
+import { canReloadForNewBuild, isStaleChunkError, reloadForNewBuild } from '@/shared/lib/staleBuild';
 import { ButtonLink } from '@/shared/ui/Button';
+import { PageLoader } from '@/shared/ui/Spinner';
 
 const StatusLayout = ({
   code,
@@ -50,6 +52,14 @@ export function ForbiddenPage() {
 export function RouteErrorPage() {
   const { t } = useTranslation();
   const error = useRouteError();
+  // A chunk of an older build that is gone after a deploy: reload into the current build instead of failing
+  // (unless that was just tried, then the error is real and shown).
+  const [reloading] = useState(() => isStaleChunkError(error) && canReloadForNewBuild());
+  useEffect(() => {
+    if (reloading) reloadForNewBuild();
+  }, [reloading]);
+
+  if (reloading) return <PageLoader />;
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
 
   return (
