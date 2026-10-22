@@ -2,6 +2,8 @@ export const paths = {
   home: '/',
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   profile: '/profile',
   teams: '/teams',
   team: (teamId: string) => `/teams/${teamId}`,
@@ -24,6 +26,9 @@ export const paths = {
 export const loginWithReturn = (returnUrl: string, page: 'login' | 'register' = 'login') =>
   `${page === 'login' ? paths.login : paths.register}?returnUrl=${encodeURIComponent(returnUrl)}`;
 
-/** Only same-app relative paths are accepted as return targets. */
+/**
+ * Only same-app relative paths are accepted as return targets. Browsers read "/\" like "//" (protocol-relative)
+ * and drop tabs/newlines from URLs ("/\t/x" becomes "//x"), so both are rejected after the leading "/".
+ */
 export const safeReturnUrl = (value: string | null) =>
-  value && value.startsWith('/') && !value.startsWith('//') ? value : paths.home;
+  value && /^\/(?![/\\])/.test(value) && !/[\t\n\r]/.test(value) ? value : paths.home;

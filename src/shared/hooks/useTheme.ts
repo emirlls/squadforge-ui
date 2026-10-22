@@ -12,7 +12,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** The initial theme is applied by an inline script in index.html before first paint. */
+/** The initial theme is applied by public/theme-init.js (loaded in index.html's head) before first paint. */
 export const useTheme = () => {
   const theme = useSyncExternalStore(subscribe, read, () => 'dark' as Theme);
 

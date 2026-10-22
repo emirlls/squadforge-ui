@@ -40,6 +40,8 @@ export const router = createBrowserRouter([
             children: [
               { path: '/login', element: page(() => import('@/features/auth/pages/LoginPage')) },
               { path: '/register', element: page(() => import('@/features/auth/pages/RegisterPage')) },
+              { path: '/forgot-password', element: page(() => import('@/features/auth/pages/ForgotPasswordPage')) },
+              { path: '/reset-password', element: page(() => import('@/features/auth/pages/ResetPasswordPage')) },
             ],
           },
         ],

@@ -4,8 +4,11 @@ import type {
   ApplicationConfiguration,
   ApplicationLocalization,
   ChangePasswordInput,
+  PasswordResetToken,
   Profile,
   RegisterInput,
+  ResetPasswordInput,
+  SendPasswordResetCodeInput,
   UpdateProfileInput,
 } from './types';
 
@@ -25,6 +28,15 @@ export const accountApi = {
 
   changePassword: (input: ChangePasswordInput) =>
     api.post<void>('/api/account/my-profile/change-password', input),
+
+  /** Emails a reset link built from the app's reset URL. The answer is the same whether or not the email exists. */
+  sendPasswordResetCode: (input: SendPasswordResetCodeInput) =>
+    api.post<void>('/api/account/send-password-reset-code', { ...input, appName: env.appName }),
+
+  verifyPasswordResetToken: (input: PasswordResetToken) =>
+    api.post<boolean>('/api/account/verify-password-reset-token', input),
+
+  resetPassword: (input: ResetPasswordInput) => api.post<void>('/api/account/reset-password', input),
 
   /** Server-side localization texts (e.g. permission display names) for a culture. */
   getLocalization: (cultureName: string) =>

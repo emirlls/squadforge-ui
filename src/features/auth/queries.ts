@@ -6,11 +6,21 @@ import { selectIsAuthenticated, useSessionStore } from '@/shared/auth/sessionSto
 import { tokenManager } from '@/shared/auth/tokenManager';
 import type { PermissionName } from '@/shared/domain/permissions';
 import { accountApi } from './api';
-import type { ApplicationConfiguration, ChangePasswordInput, RegisterInput, UpdateProfileInput } from './types';
+import type {
+  ApplicationConfiguration,
+  ChangePasswordInput,
+  PasswordResetToken,
+  RegisterInput,
+  ResetPasswordInput,
+  SendPasswordResetCodeInput,
+  UpdateProfileInput,
+} from './types';
 
 export const authKeys = {
   applicationConfiguration: (scope: 'user' | 'anonymous') => ['application-configuration', scope] as const,
   profile: () => ['account', 'profile'] as const,
+  passwordResetToken: (token: PasswordResetToken) =>
+    ['account', 'password-reset-token', token.userId, token.resetToken] as const,
 };
 
 export const useIsAuthenticated = () => useSessionStore(selectIsAuthenticated);
@@ -128,5 +138,29 @@ export const useChangePassword = () => {
   return useMutation({
     mutationFn: (input: ChangePasswordInput) => accountApi.changePassword(input),
     meta: { successMessage: t('profile.passwordChanged') },
+  });
+};
+
+export const useSendPasswordResetCode = () =>
+  useMutation({
+    mutationFn: (input: SendPasswordResetCodeInput) => accountApi.sendPasswordResetCode(input),
+    meta: { silentError: true },
+  });
+
+/** Checks the emailed link once per visit; a used or expired token answers false. */
+export const usePasswordResetTokenCheck = (token: PasswordResetToken | null) =>
+  useQuery({
+    queryKey: authKeys.passwordResetToken(token ?? { userId: '', resetToken: '' }),
+    queryFn: () => accountApi.verifyPasswordResetToken(token!),
+    enabled: !!token,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+
+export const useResetPassword = () => {
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (input: ResetPasswordInput) => accountApi.resetPassword(input),
+    meta: { successMessage: t('auth.passwordResetDone'), silentError: true },
   });
 };

@@ -52,7 +52,7 @@ Arayüz `http://localhost:5173` adresinde açılır. API bu origin'e CORS izni v
 
 ### Ortam değişkenleri
 
-`.env.example` dosyasına bak. Varsayılanlar yerel geliştirme içindir.
+`.env.example` dosyasına bak. Varsayılanlar yerel geliştirme içindir. Production build `.env.production` dosyasını kullanır; `VITE_API_BASE_URL` boşsa ya da `https://` ile başlamıyorsa `npm run build` hata verir.
 
 | Değişken | Varsayılan |
 | --- | --- |
