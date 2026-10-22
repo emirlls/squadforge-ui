@@ -1,16 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Info, LogIn } from 'lucide-react';
+import { Info, LogIn, MailWarning } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { useSessionStore } from '@/shared/auth/sessionStore';
-import { paths } from '@/shared/config/paths';
+import { paths, safeReturnUrl } from '@/shared/config/paths';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button } from '@/shared/ui/Button';
 import { Field, FormError, Input } from '@/shared/ui/Form';
+import { AuthNotice } from '../components/AuthNotice';
 import { PasswordInput } from '../components/PasswordInput';
+import { ResendConfirmationButton } from '../components/ResendConfirmationButton';
+import { classifyLoginError } from '../model/accountErrors';
 import { useLogin } from '../queries';
 
 export default function LoginPage() {
@@ -45,13 +48,15 @@ export default function LoginPage() {
     ? `${paths.forgotPassword}?returnUrl=${encodeURIComponent(returnUrl)}`
     : paths.forgotPassword;
 
-  // OpenIddict's wrong-credentials description is not localized by the API; other invalid_grant reasons
-  // (locked out, not allowed) keep the server's text.
-  const error = login.error;
+  // OpenIddict's descriptions are not localized by the API; reasons without a text of their own (locked out,
+  // not allowed) keep the server's text.
+  const failure = login.error ? classifyLoginError(login.error) : null;
   const errorMessage =
-    error?.code === 'invalid_grant' && /invalid user ?name or password/i.test(error.message)
+    failure?.kind === 'invalidCredentials'
       ? t('auth.invalidCredentials')
-      : error?.message;
+      : failure?.kind === 'other'
+        ? login.error?.message
+        : null;
 
   return (
     <div>
@@ -74,6 +79,17 @@ export default function LoginPage() {
         })}
       >
         <FormError message={errorMessage} />
+        {failure?.kind === 'emailNotConfirmed' && (
+          <AuthNotice tone="warning" role="alert" icon={<MailWarning />} title={t('auth.emailNotConfirmedTitle')}>
+            <p>{t('auth.emailNotConfirmedText')}</p>
+            <ResendConfirmationButton
+              userNameOrEmail={failure.email ?? login.variables?.userName ?? ''}
+              returnUrl={returnUrl ? safeReturnUrl(returnUrl) : undefined}
+              size="sm"
+              className="mt-3"
+            />
+          </AuthNotice>
+        )}
         <Field label={t('auth.userNameOrEmail')} error={errors.userName?.message}>
           <Input autoComplete="username" autoFocus {...register('userName')} />
         </Field>

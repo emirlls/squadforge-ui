@@ -39,6 +39,11 @@ describe('toApiError', () => {
     expect(error.message).toBe('Invalid username or password!');
   });
 
+  it('keeps extra OpenIddict error parameters in the raw body', () => {
+    const body = { error: 'invalid_grant', error_description: 'RequiresConfirmUser', email: 'player@example.com' };
+    expect(toApiError(axiosError(400, body)).data).toEqual(body);
+  });
+
   it('marks requests without a response as network errors', () => {
     const error = toApiError(new AxiosError('Network Error', 'ERR_NETWORK'));
     expect(error.kind).toBe('network');

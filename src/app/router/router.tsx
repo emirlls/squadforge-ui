@@ -47,6 +47,11 @@ export const router = createBrowserRouter([
         ],
       },
       {
+        // Opened from the emailed link, signed in or not (a signed-in user may be confirming a changed address).
+        element: <AuthLayout />,
+        children: [{ path: '/confirm-email', element: page(() => import('@/features/auth/pages/ConfirmEmailPage')) }],
+      },
+      {
         element: <PublicLayout />,
         children: [
           // Anonymous preview; joining asks the visitor to sign in first.

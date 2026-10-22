@@ -30,6 +30,8 @@ export class ApiError extends Error {
   readonly details: string | null;
   readonly validationErrors: AbpValidationError[];
   readonly kind: ApiErrorKind;
+  /** Raw response body, for fields beyond the common ones (e.g. extra OpenIddict error parameters). */
+  readonly data: unknown;
 
   constructor(options: {
     message: string;
@@ -38,6 +40,7 @@ export class ApiError extends Error {
     code?: string | null;
     details?: string | null;
     validationErrors?: AbpValidationError[];
+    data?: unknown;
   }) {
     super(options.message);
     this.name = 'ApiError';
@@ -46,6 +49,7 @@ export class ApiError extends Error {
     this.code = options.code ?? null;
     this.details = options.details ?? null;
     this.validationErrors = options.validationErrors ?? [];
+    this.data = options.data ?? null;
   }
 
   get isUnauthorized() {
@@ -112,6 +116,7 @@ export const toApiError = (error: unknown): ApiError => {
         code: body.code ?? null,
         details: body.details ?? null,
         validationErrors,
+        data,
       });
     }
 
@@ -121,6 +126,7 @@ export const toApiError = (error: unknown): ApiError => {
         kind: 'oauth',
         status,
         code: data.error,
+        data,
       });
     }
 
