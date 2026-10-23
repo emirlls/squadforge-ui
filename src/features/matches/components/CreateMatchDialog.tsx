@@ -18,7 +18,7 @@ import { MatchFormFields } from './MatchFormFields';
 const MIN_VALIDITY = 1;
 const MAX_VALIDITY = 336;
 
-export function CreateMatchDialog({ teamId }: { teamId: string }) {
+export function CreateMatchDialog({ teamId, cityCode }: { teamId: string; cityCode: number | null }) {
   const { t } = useTranslation();
   const labels = useLabels();
   const navigate = useNavigate();
@@ -107,7 +107,12 @@ export function CreateMatchDialog({ teamId }: { teamId: string }) {
                 ))}
               </div>
             </Field>
-            <MatchFormFields state={form} onChange={setForm} errors={submitted ? errors : {}} />
+            <MatchFormFields
+              state={form}
+              onChange={setForm}
+              errors={submitted ? errors : {}}
+              cityCode={cityCode}
+            />
             <Field label={t('matches.invitationValidity')} error={submitted ? validityError : undefined} className="sm:w-1/2">
               <Input
                 type="number"

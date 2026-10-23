@@ -145,7 +145,9 @@ function MatchView({ match }: { match: Match }) {
           <ArrowLeft /> {t('matches.title')}
         </ButtonLink>
         <div className="flex flex-wrap gap-2">
-          {canEditDetails(match) && has(MatchPermissions.Update) && <EditMatchDetailsDialog match={match} />}
+          {canEditDetails(match) && has(MatchPermissions.Update) && (
+            <EditMatchDetailsDialog match={match} cityCode={team.cityCode} />
+          )}
           {canReportResult(match) && has(MatchPermissions.Result) && match.status === MatchStatus.Scheduled && (
             <SubmitResultDialog match={match} />
           )}

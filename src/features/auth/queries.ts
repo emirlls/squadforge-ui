@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { playerCardKeys } from '@/features/playerCards/queries';
 import { teamKeys } from '@/features/teams/queries';
 import { selectIsAuthenticated, useSessionStore } from '@/shared/auth/sessionStore';
 import { tokenManager } from '@/shared/auth/tokenManager';
@@ -171,12 +172,13 @@ export const useChangePassword = () => {
 
 export const useProfilePhoto = () => useQuery({ queryKey: authKeys.profilePhoto(), queryFn: profilePhotoApi.get });
 
-/** The photo also shows on the user's squad cards, so the teams are reloaded with it. */
+/** The photo also shows on the user's squad cards and own player card, so those are reloaded with it. */
 const useProfilePhotoRefresh = () => {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: authKeys.profilePhoto() });
     void queryClient.invalidateQueries({ queryKey: teamKeys.details() });
+    void queryClient.invalidateQueries({ queryKey: playerCardKeys.mine() });
   };
 };
 

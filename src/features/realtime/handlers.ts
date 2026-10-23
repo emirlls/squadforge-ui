@@ -1,10 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query';
 import i18n from '@/shared/i18n';
 import { paths } from '@/shared/config/paths';
-import { PollPurpose, TeamRole } from '@/shared/domain/enums';
+import { BoardApplicationStatus, PollPurpose, TeamRole } from '@/shared/domain/enums';
 import { attendanceKeys } from '@/features/attendance/queries';
+import { boardKeys, findCachedListing } from '@/features/board/queries';
 import { lineupKeys } from '@/features/lineups/queries';
 import { matchKeys } from '@/features/matches/queries';
+import { playerCardKeys } from '@/features/playerCards/queries';
 import { pollKeys } from '@/features/polls/queries';
 import type { Poll } from '@/features/polls/types';
 import { ownPredictionKey, predictionKeys } from '@/features/predictions/queries';
@@ -166,9 +168,10 @@ export const realtimeHandlers: HandlerMap = {
     invalidateTeamStatistics(queryClient, teamId);
     if (matchId) void queryClient.invalidateQueries({ queryKey: statisticsKeys.match(matchId) });
     if (purpose === PollPurpose.SkillAssessment) {
-      // New skill ratings: player cards, lineup ratings and suggestions change.
+      // New skill ratings: squad and own player cards, lineup ratings and suggestions change.
       void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
       void queryClient.invalidateQueries({ queryKey: lineupKeys.all(teamId) });
+      void queryClient.invalidateQueries({ queryKey: playerCardKeys.mine() });
     }
     if (!coaches(queryClient, teamId)) {
       notify({
@@ -214,6 +217,36 @@ export const realtimeHandlers: HandlerMap = {
       tone: 'success',
       message: i18n.t('realtime.predictionsSettled'),
       action: teamId ? { label: i18n.t('realtime.open'), to: paths.teamPredictions(teamId) } : undefined,
+    });
+  },
+
+  BoardApplicationSubmitted: ({ listingId, teamId }, { queryClient, notify }) => {
+    // Every member's team listings refresh; only the head coach sees counts and applications, and is told.
+    void queryClient.invalidateQueries({ queryKey: boardKeys.teamLists(teamId) });
+    void queryClient.invalidateQueries({ queryKey: boardKeys.detail(listingId) });
+    if (!coaches(queryClient, teamId)) return;
+    void queryClient.invalidateQueries({ queryKey: boardKeys.applications(listingId) });
+    const title = findCachedListing(queryClient, teamId, listingId)?.title;
+    notify({
+      tone: 'info',
+      message: title
+        ? i18n.t('realtime.boardApplicationSubmitted', { title })
+        : i18n.t('realtime.boardApplicationSubmittedUntitled'),
+      action: { label: i18n.t('realtime.open'), to: paths.teamBoardListing(teamId, listingId) },
+    });
+  },
+
+  BoardApplicationDecided: ({ listingId, listingTitle, status }, { queryClient, notify }) => {
+    void queryClient.invalidateQueries({ queryKey: boardKeys.mineLists() });
+    void queryClient.invalidateQueries({ queryKey: boardKeys.feeds() });
+    void queryClient.invalidateQueries({ queryKey: boardKeys.detail(listingId) });
+    const accepted = status === BoardApplicationStatus.Accepted;
+    notify({
+      tone: accepted ? 'success' : 'warning',
+      message: i18n.t(accepted ? 'realtime.boardApplicationAccepted' : 'realtime.boardApplicationRejected', {
+        title: listingTitle,
+      }),
+      action: { label: i18n.t('realtime.open'), to: paths.myBoardApplications },
     });
   },
 

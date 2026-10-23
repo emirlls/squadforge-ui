@@ -16,6 +16,7 @@ import { SectionTitle } from '@/shared/ui/States';
 import { MemberDialog } from '../components/MemberDialog';
 import { PlayerCard } from '../components/PlayerCard';
 import { useTeamContext } from '../context';
+import { memberCardView } from '../model/playerCard';
 import { useLeaveTeam } from '../queries';
 import type { TeamMember } from '../types';
 
@@ -99,7 +100,7 @@ export default function SquadPage() {
         {members.map((member, index) => (
           <div key={member.id} className="animate-slide-up" style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}>
             <PlayerCard
-              member={member}
+              card={memberCardView(member)}
               teamColor={team.primaryColor}
               isMe={member.userId === user?.id}
               onClick={() => setSelectedId(member.id)}

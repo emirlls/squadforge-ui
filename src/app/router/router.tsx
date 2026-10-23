@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import {
   AttendancePollPermissions,
+  BoardPermissions,
   FeatureSettingPermissions,
   IdentityPermissions,
   LineupPermissions,
@@ -137,6 +138,17 @@ export const router = createBrowserRouter([
                         ),
                       },
                       {
+                        path: 'board',
+                        element: <RequirePermission permission={BoardPermissions.Default} />,
+                        children: [
+                          { index: true, element: page(() => import('@/features/board/pages/TeamBoardPage')) },
+                          {
+                            path: ':listingId',
+                            element: page(() => import('@/features/board/pages/BoardListingPage')),
+                          },
+                        ],
+                      },
+                      {
                         path: 'stats',
                         element: (
                           <RequirePermission permission={StatisticsPermissions.Default}>
@@ -155,6 +167,14 @@ export const router = createBrowserRouter([
                     ],
                   },
                 ],
+              },
+              {
+                path: '/board',
+                element: (
+                  <RequirePermission permission={BoardPermissions.Default}>
+                    {page(() => import('@/features/board/pages/BoardPage'))}
+                  </RequirePermission>
+                ),
               },
               {
                 path: '/admin',

@@ -18,7 +18,7 @@ import { matchFormFrom, toMatchDetails, validateMatchForm, type MatchFormState }
 import type { Match } from '../types';
 import { MatchFormFields } from './MatchFormFields';
 
-export function EditMatchDetailsDialog({ match }: { match: Match }) {
+export function EditMatchDetailsDialog({ match, cityCode }: { match: Match; cityCode: number | null }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<MatchFormState>(() => matchFormFrom(match));
@@ -58,7 +58,7 @@ export function EditMatchDetailsDialog({ match }: { match: Match }) {
             </>
           }
         >
-          <MatchFormFields state={form} onChange={setForm} errors={errors} />
+          <MatchFormFields state={form} onChange={setForm} errors={errors} cityCode={cityCode} />
         </DialogContent>
       )}
     </Dialog>

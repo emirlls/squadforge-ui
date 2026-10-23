@@ -32,7 +32,13 @@ export const SkillRadar = ({
     .join(' ');
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[260px]" role="img" aria-label="Skill radar">
+    // Visible overflow: the value under the bottom label reaches past the view box.
+    <svg
+      viewBox={`0 0 ${size} ${size}`}
+      className="w-full max-w-[260px] overflow-visible"
+      role="img"
+      aria-label="Skill radar"
+    >
       {[2, 4, 6, 8, 10].map((level) => (
         <polygon
           key={level}

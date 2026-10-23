@@ -6,6 +6,7 @@ import {
   Crown,
   LayoutGrid,
   MapPin,
+  Megaphone,
   Settings,
   Target,
   Users,
@@ -15,9 +16,11 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useParams } from 'react-router';
 import { useCurrentUser, usePermissions } from '@/features/auth/queries';
+import { useCities } from '@/features/lookups/queries';
 import { paths } from '@/shared/config/paths';
 import {
   AttendancePollPermissions,
+  BoardPermissions,
   LineupPermissions,
   MatchPermissions,
   PollPermissions,
@@ -49,6 +52,7 @@ export default function TeamLayout() {
   const team = useTeam(teamId);
   const user = useCurrentUser();
   const { has } = usePermissions();
+  const { cityName } = useCities();
   useDocumentTitle(team.data?.name);
 
   const context = useMemo<TeamContextValue | null>(() => {
@@ -84,6 +88,7 @@ export default function TeamLayout() {
 
   const { team: data, isHeadCoach } = context;
   const coach = data.members.find((m) => m.userId === data.headCoachUserId);
+  const place = [data.homeGround, cityName(data.cityCode)].filter(Boolean).join(' · ');
 
   const tabs: Tab[] = [
     { to: paths.team(teamId), label: t('teams.tabs.squad'), icon: <Users />, end: true, visible: true },
@@ -111,6 +116,12 @@ export default function TeamLayout() {
       label: t('teams.tabs.predictions'),
       icon: <Target />,
       visible: has(ScorePredictionPermissions.Default),
+    },
+    {
+      to: paths.teamBoard(teamId),
+      label: t('teams.tabs.board'),
+      icon: <Megaphone />,
+      visible: has(BoardPermissions.Default),
     },
     {
       to: paths.teamStats(teamId),
@@ -167,9 +178,9 @@ export default function TeamLayout() {
                   <Crown className="size-4" /> {coach.displayName}
                 </span>
               )}
-              {data.homeGround && (
+              {place && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="size-4" /> {data.homeGround}
+                  <MapPin className="size-4" /> {place}
                 </span>
               )}
             </div>

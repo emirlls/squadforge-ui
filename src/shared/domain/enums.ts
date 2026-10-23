@@ -91,6 +91,10 @@ export type AttendanceAnswer = ValueOf<typeof AttendanceAnswer>;
 export const PredictionResult = { Missed: 1, CorrectOutcome: 2, ExactScore: 3 } as const;
 export type PredictionResult = ValueOf<typeof PredictionResult>;
 
+/** An application to an open board listing; once the head coach decides, the applicant cannot change it. */
+export const BoardApplicationStatus = { Pending: 1, Accepted: 2, Rejected: 3 } as const;
+export type BoardApplicationStatus = ValueOf<typeof BoardApplicationStatus>;
+
 const positionCodes: Record<PlayerPosition, string> = {
   1: 'GK',
   2: 'RB',
@@ -119,6 +123,7 @@ export const getPositionLine = (position: PlayerPosition): PositionLine => {
 };
 
 export const allPositions = Object.values(PlayerPosition) as PlayerPosition[];
+export const allPositionLines = Object.values(PositionLine) as PositionLine[];
 export const allSkillAttributes = Object.values(SkillAttribute) as SkillAttribute[];
 export const allMatchFormats = Object.values(MatchFormat) as MatchFormat[];
 export const allAwardTypes = (Object.values(MatchAwardType) as MatchAwardType[]).filter(

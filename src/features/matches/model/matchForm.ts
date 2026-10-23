@@ -1,19 +1,22 @@
 import type { TFunction } from 'i18next';
 import { fromDateTimeLocalInput, toDateTimeLocalInput } from '@/shared/lib/datetime';
 import type { Match, MatchDetailsUpdateInput } from '../types';
+import { venuePoint, type GeoPoint } from './venueMap';
 
 /** MatchConstants */
 export const MIN_DURATION = 20;
 export const MAX_DURATION = 180;
 
-/** Raw form values (inputs are strings) for kick-off, duration, venue and notes. */
+/**
+ * Form values for kick-off, duration, venue and notes: the inputs as strings, the venue's optional point as
+ * marked on the map.
+ */
 export interface MatchFormState {
   kickoffAt: string;
   durationMinutes: string;
   venueName: string;
   venueAddress: string;
-  latitude: string;
-  longitude: string;
+  location: GeoPoint | null;
   notes: string;
 }
 
@@ -24,8 +27,7 @@ export const emptyMatchForm = (): MatchFormState => ({
   durationMinutes: '60',
   venueName: '',
   venueAddress: '',
-  latitude: '',
-  longitude: '',
+  location: null,
   notes: '',
 });
 
@@ -34,14 +36,14 @@ export const matchFormFrom = (match: Match): MatchFormState => ({
   durationMinutes: String(match.durationMinutes),
   venueName: match.venue?.name ?? '',
   venueAddress: match.venue?.address ?? '',
-  latitude: match.venue?.latitude?.toString() ?? '',
-  longitude: match.venue?.longitude?.toString() ?? '',
+  location: venuePoint(match.venue),
   notes: match.notes ?? '',
 });
 
-const parseNumber = (value: string) => (value.trim() === '' ? null : Number(value.replace(',', '.')));
-
-/** Mirrors the API rules (KickoffInPast, InvalidDuration, InvalidCoordinates) so mistakes show before sending. */
+/**
+ * Mirrors the API rules (KickoffInPast, InvalidDuration, a venue needs a name) so mistakes show before sending.
+ * The point comes from the map and is always within range.
+ */
 export const validateMatchForm = (state: MatchFormState, t: TFunction, now: number): MatchFormErrors => {
   const errors: MatchFormErrors = {};
   const kickoff = fromDateTimeLocalInput(state.kickoffAt);
@@ -51,14 +53,7 @@ export const validateMatchForm = (state: MatchFormState, t: TFunction, now: numb
   if (!Number.isInteger(duration) || duration < MIN_DURATION || duration > MAX_DURATION)
     errors.durationMinutes = t('validation.range', { min: MIN_DURATION, max: MAX_DURATION });
 
-  const latitude = parseNumber(state.latitude);
-  const longitude = parseNumber(state.longitude);
-  if (latitude != null && (Number.isNaN(latitude) || latitude < -90 || latitude > 90))
-    errors.latitude = t('validation.range', { min: -90, max: 90 });
-  if (longitude != null && (Number.isNaN(longitude) || longitude < -180 || longitude > 180))
-    errors.longitude = t('validation.range', { min: -180, max: 180 });
-
-  const hasVenueDetails = !!(state.venueAddress.trim() || state.latitude.trim() || state.longitude.trim());
+  const hasVenueDetails = !!(state.venueAddress.trim() || state.location);
   if (hasVenueDetails && !state.venueName.trim()) errors.venueName = t('validation.required');
   return errors;
 };
@@ -70,8 +65,8 @@ export const toMatchDetails = (state: MatchFormState): MatchDetailsUpdateInput =
     ? {
         name: state.venueName.trim(),
         address: state.venueAddress.trim() || null,
-        latitude: parseNumber(state.latitude),
-        longitude: parseNumber(state.longitude),
+        latitude: state.location?.latitude ?? null,
+        longitude: state.location?.longitude ?? null,
       }
     : null,
   notes: state.notes.trim() || null,

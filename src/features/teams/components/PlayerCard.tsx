@@ -1,12 +1,12 @@
 import { Crown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLabels } from '@/features/lookups/queries';
-import { SkillAttribute, TeamRole } from '@/shared/domain/enums';
+import { SkillAttribute } from '@/shared/domain/enums';
 import { useImageFallback } from '@/shared/hooks/useImageFallback';
 import { isHexColor, readableTextColor } from '@/shared/lib/color';
 import { cn } from '@/shared/lib/cn';
 import { formatRating, ratingTier, type RatingTier } from '@/shared/lib/format';
-import type { TeamMember } from '../types';
+import { hasSkillVotes, type PlayerCardView } from '../model/playerCard';
 
 const tierStyles: Record<RatingTier, string> = {
   elite:
@@ -62,16 +62,16 @@ const Shirt = ({
 /**
  * FIFA-style player card: overall rating, best position and the main attributes. With a profile photo the picture
  * is the card art, fading into the tier gradient, and the shirt shrinks to a badge under the position; without one
- * the shirt is the art.
+ * the shirt is the art. A button with `onClick`, a plain card otherwise.
  */
 export const PlayerCard = ({
-  member,
+  card,
   teamColor,
   isMe,
   onClick,
   className,
 }: {
-  member: TeamMember;
+  card: PlayerCardView;
   teamColor?: string | null;
   isMe?: boolean;
   onClick?: () => void;
@@ -79,23 +79,22 @@ export const PlayerCard = ({
 }) => {
   const { t } = useTranslation();
   const labels = useLabels();
-  const tier = ratingTier(member.overallRating);
-  const ratings = new Map(member.skillRatings.map((r) => [r.attribute, r]));
-  const rated = member.skillRatings.some((r) => r.voteCount > 0);
+  const tier = ratingTier(card.overallRating);
+  const ratings = new Map(card.skillRatings.map((r) => [r.attribute, r]));
+  const rated = hasSkillVotes(card.skillRatings);
   const shirt = isHexColor(teamColor) ? teamColor : '#16a34a';
-  const position = member.bestPosition ?? member.primaryPosition;
-  const photo = useImageFallback(member.photoUrl);
+  const photo = useImageFallback(card.photoUrl);
 
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'group relative flex w-full flex-col overflow-hidden rounded-[22px] border p-4 text-left shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-pop focus-visible:ring-4 focus-visible:ring-primary-soft',
-        tierStyles[tier],
-        className,
-      )}
-    >
+  const rootClassName = cn(
+    'relative flex w-full flex-col overflow-hidden rounded-[22px] border p-4 text-left shadow-card',
+    onClick &&
+      'group transition duration-200 hover:-translate-y-0.5 hover:shadow-pop focus-visible:ring-4 focus-visible:ring-primary-soft',
+    tierStyles[tier],
+    className,
+  );
+
+  const content = (
+    <>
       <span className="pointer-events-none absolute -top-16 -right-10 size-40 rounded-full bg-white/10 blur-2xl transition group-hover:bg-white/20" />
       {/* Before the header in the DOM, so the rating and badges paint over it. Spans the header and the art row. */}
       {photo.src && (
@@ -111,13 +110,13 @@ export const PlayerCard = ({
       )}
       <div className="relative flex items-start justify-between">
         <div className={cn('leading-none', photo.src && 'drop-shadow-md')}>
-          <div className="font-display text-4xl font-extrabold tabular">{formatRating(member.overallRating)}</div>
+          <div className="font-display text-4xl font-extrabold tabular">{formatRating(card.overallRating)}</div>
           <div className="mt-1 font-display text-sm font-bold tracking-widest opacity-90">
-            {position ? labels.positionCode(position) : '—'}
+            {card.position ? labels.positionCode(card.position) : '—'}
           </div>
         </div>
         <div className="flex flex-col items-end gap-1">
-          {member.role === TeamRole.HeadCoach && (
+          {card.isHeadCoach && (
             <span
               className={cn(
                 'inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase',
@@ -145,17 +144,17 @@ export const PlayerCard = ({
         <div className="relative my-3 h-16">
           <Shirt
             color={shirt}
-            number={member.shirtNumber}
+            number={card.shirtNumber}
             className="absolute top-0 left-0 size-9"
             numberClassName="mt-1 text-sm"
           />
         </div>
       ) : (
-        <Shirt color={shirt} number={member.shirtNumber} className="mx-auto my-3 size-16" numberClassName="mt-2 text-xl" />
+        <Shirt color={shirt} number={card.shirtNumber} className="mx-auto my-3 size-16" numberClassName="mt-2 text-xl" />
       )}
 
       <div className="relative truncate text-center font-display text-lg font-bold tracking-wide uppercase">
-        {member.displayName}
+        {card.displayName}
       </div>
 
       <div className="relative mt-3 grid grid-cols-3 gap-x-2 gap-y-1 border-t border-white/15 pt-3 text-xs">
@@ -176,6 +175,14 @@ export const PlayerCard = ({
       {!rated && (
         <div className="relative mt-2 text-center text-[11px] opacity-70">{t('teams.squad.noSkillVotes')}</div>
       )}
+    </>
+  );
+
+  return onClick ? (
+    <button type="button" onClick={onClick} className={rootClassName}>
+      {content}
     </button>
+  ) : (
+    <div className={rootClassName}>{content}</div>
   );
 };
