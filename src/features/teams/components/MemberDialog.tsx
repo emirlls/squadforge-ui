@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { usePermissions } from '@/features/auth/queries';
+import { PositionOptions } from '@/features/lookups/components/PositionOptions';
 import { useLabels } from '@/features/lookups/queries';
 import { allSkillAttributes, TeamRole, type PlayerPosition, type PreferredFoot } from '@/shared/domain/enums';
 import { TeamPermissions } from '@/shared/domain/permissions';
@@ -13,6 +14,7 @@ import { Button } from '@/shared/ui/Button';
 import { useConfirm } from '@/shared/ui/ConfirmDialog';
 import { Dialog, DialogContent } from '@/shared/ui/Dialog';
 import { Field, Input, Select } from '@/shared/ui/Form';
+import { memberCardView } from '../model/playerCard';
 import { useRemoveMember, useTransferHeadCoach, useUpdateMember } from '../queries';
 import type { Team, TeamMember } from '../types';
 import { PlayerCard } from './PlayerCard';
@@ -133,21 +135,13 @@ function MemberForm({ team, member, onSaved }: { team: Team; member: TeamMember;
       <Field label={t('teams.squad.primaryPosition')}>
         <Select {...register('primaryPosition')}>
           <option value="">{t('common.notSet')}</option>
-          {labels.positions.map((position) => (
-            <option key={position.value} value={position.value}>
-              {position.code} · {position.displayName}
-            </option>
-          ))}
+          <PositionOptions />
         </Select>
       </Field>
       <Field label={t('teams.squad.secondaryPosition')}>
         <Select {...register('secondaryPosition')}>
           <option value="">{t('common.notSet')}</option>
-          {labels.positions.map((position) => (
-            <option key={position.value} value={position.value}>
-              {position.code} · {position.displayName}
-            </option>
-          ))}
+          <PositionOptions />
         </Select>
       </Field>
     </form>
@@ -262,7 +256,7 @@ export function MemberDialog({
         <div className="grid gap-6 md:grid-cols-[15rem_1fr]">
           {/* While editing on a phone the form matters more than the card. */}
           <div className={editing ? 'hidden space-y-4 md:block' : 'space-y-4'}>
-            <PlayerCard member={member} teamColor={team.primaryColor} isMe={isSelf} className="pointer-events-none" />
+            <PlayerCard card={memberCardView(member)} teamColor={team.primaryColor} isMe={isSelf} />
           </div>
           {editing ? (
             <MemberForm team={team} member={member} onSaved={() => setEditing(false)} />

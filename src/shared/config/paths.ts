@@ -7,6 +7,9 @@ export const paths = {
   confirmEmail: '/confirm-email',
   profile: '/profile',
   teams: '/teams',
+  board: '/board',
+  /** The board's "Başvurularım" tab. */
+  myBoardApplications: '/board?view=mine',
   team: (teamId: string) => `/teams/${teamId}`,
   teamLineups: (teamId: string) => `/teams/${teamId}/lineups`,
   lineup: (teamId: string, lineupId: string) => `/teams/${teamId}/lineups/${lineupId}`,
@@ -17,6 +20,8 @@ export const paths = {
   teamAttendance: (teamId: string) => `/teams/${teamId}/attendance`,
   teamAttendancePoll: (teamId: string, pollId: string) => `/teams/${teamId}/attendance/${pollId}`,
   teamPredictions: (teamId: string) => `/teams/${teamId}/predictions`,
+  teamBoard: (teamId: string) => `/teams/${teamId}/board`,
+  teamBoardListing: (teamId: string, listingId: string) => `/teams/${teamId}/board/${listingId}`,
   teamStats: (teamId: string) => `/teams/${teamId}/stats`,
   teamSettings: (teamId: string) => `/teams/${teamId}/settings`,
   joinTeam: (token: string) => `/join/team/${token}`,

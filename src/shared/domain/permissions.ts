@@ -62,6 +62,16 @@ export const ScorePredictionPermissions = {
   Predict: 'SquadForge.ScorePredictions.Predict',
 } as const;
 
+/**
+ * The open board ("İlan panosu"): following it and applying (every player); publishing listings and deciding on
+ * applications also needs the team's head coach role (the API checks both).
+ */
+export const BoardPermissions = {
+  Default: 'SquadForge.Board.Default',
+  Apply: 'SquadForge.Board.Apply',
+  Manage: 'SquadForge.Board.Manage',
+} as const;
+
 /** The user's own photo; every player has them, uploads also need the admin switch to be on. */
 export const ProfilePhotoPermissions = {
   Default: 'SquadForge.ProfilePhotos.Default',
@@ -104,6 +114,7 @@ export type PermissionName =
   | PermissionsOf<typeof StatisticsPermissions>
   | PermissionsOf<typeof AttendancePollPermissions>
   | PermissionsOf<typeof ScorePredictionPermissions>
+  | PermissionsOf<typeof BoardPermissions>
   | PermissionsOf<typeof ProfilePhotoPermissions>
   | PermissionsOf<typeof FeatureSettingPermissions>
   | PermissionsOf<typeof IdentityPermissions.Users>

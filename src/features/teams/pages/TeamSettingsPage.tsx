@@ -36,8 +36,17 @@ export default function TeamSettingsPage() {
       homeGround: team.homeGround,
       primaryColor: team.primaryColor,
       secondaryColor: team.secondaryColor,
+      cityCode: team.cityCode,
     }),
-    [team.name, team.shortName, team.description, team.homeGround, team.primaryColor, team.secondaryColor],
+    [
+      team.name,
+      team.shortName,
+      team.description,
+      team.homeGround,
+      team.primaryColor,
+      team.secondaryColor,
+      team.cityCode,
+    ],
   );
 
   if (!isHeadCoach) {

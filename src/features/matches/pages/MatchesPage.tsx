@@ -56,7 +56,7 @@ export default function MatchesPage() {
             ]}
           />
           <Can permission={MatchPermissions.Create} when={isHeadCoach}>
-            <CreateMatchDialog teamId={team.id} />
+            <CreateMatchDialog teamId={team.id} cityCode={team.cityCode} />
           </Can>
         </div>
       </div>
@@ -75,7 +75,7 @@ export default function MatchesPage() {
           description={isHeadCoach ? t('matches.emptyCoach') : undefined}
           action={
             <Can permission={MatchPermissions.Create} when={isHeadCoach}>
-              <CreateMatchDialog teamId={team.id} />
+              <CreateMatchDialog teamId={team.id} cityCode={team.cityCode} />
             </Can>
           }
         />

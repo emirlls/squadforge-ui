@@ -1,6 +1,7 @@
-import { ArrowUpRight, Crown, Users } from 'lucide-react';
+import { ArrowUpRight, Crown, MapPin, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useCities } from '@/features/lookups/queries';
 import { paths } from '@/shared/config/paths';
 import { TeamRole } from '@/shared/domain/enums';
 import { withAlpha } from '@/shared/lib/color';
@@ -10,7 +11,9 @@ import { TeamCrest } from './TeamCrest';
 
 export const TeamCard = ({ team }: { team: TeamSummary }) => {
   const { t } = useTranslation();
+  const { cityName } = useCities();
   const isCoach = team.myRole === TeamRole.HeadCoach;
+  const city = cityName(team.cityCode);
 
   return (
     <Link
@@ -43,6 +46,11 @@ export const TeamCard = ({ team }: { team: TeamSummary }) => {
           <Badge tone="outline">
             <Users /> {t('common.members', { count: team.memberCount })}
           </Badge>
+          {city && (
+            <Badge tone="outline">
+              <MapPin /> {city}
+            </Badge>
+          )}
         </div>
       </div>
     </Link>

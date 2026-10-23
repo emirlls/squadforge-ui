@@ -14,12 +14,23 @@ export interface PositionLookup {
   displayName: string;
 }
 
+/** One of the 81 provinces of Türkiye; the coordinates are roughly the city centre. */
+export interface City {
+  /** Plate code, 1-81. */
+  code: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface Lookups {
   positions: PositionLookup[];
   skillAttributes: LookupItem[];
   preferredFeet: LookupItem[];
   matchFormats: LookupItem[];
   awardTypes: LookupItem[];
+  /** Sorted by plate code. */
+  cities: City[];
 }
 
 export interface FormationSlot {

@@ -4,6 +4,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu as MenuIcon,
   Settings,
   Shield,
@@ -21,7 +22,12 @@ import { TeamCrest } from '@/features/teams/components/TeamCrest';
 import { useMyTeams } from '@/features/teams/queries';
 import { paths } from '@/shared/config/paths';
 import { TeamRole } from '@/shared/domain/enums';
-import { FeatureSettingPermissions, IdentityPermissions, TeamPermissions } from '@/shared/domain/permissions';
+import {
+  BoardPermissions,
+  FeatureSettingPermissions,
+  IdentityPermissions,
+  TeamPermissions,
+} from '@/shared/domain/permissions';
 import { cn } from '@/shared/lib/cn';
 import { Avatar } from '@/shared/ui/Avatar';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '@/shared/ui/Menu';
@@ -135,6 +141,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           {canViewTeams && (
             <NavLink to={paths.teams} end className={navItemClass} onClick={onNavigate}>
               <Users /> {t('nav.teams')}
+            </NavLink>
+          )}
+          {has(BoardPermissions.Default) && (
+            <NavLink to={paths.board} className={navItemClass} onClick={onNavigate}>
+              <Megaphone /> {t('nav.board')}
             </NavLink>
           )}
         </div>

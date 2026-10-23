@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { MatchSummary } from '@/features/matches/types';
 import { MatchStatus } from '@/shared/domain/enums';
 import { fromDateTimeLocalInput, parseApiDate } from '@/shared/lib/datetime';
+import { latestStartTime, startTimeError } from '@/shared/lib/startTime';
 import type { AttendancePollCreateInput } from '../types';
 
 /** AttendancePollConstants */
@@ -9,10 +10,8 @@ export const TITLE_MAX_LENGTH = 128;
 export const DESCRIPTION_MAX_LENGTH = 512;
 export const MAX_DAYS_AHEAD = 60;
 
-const DAY_MS = 24 * 60 * 60_000;
-
 /** The latest start time the API accepts, from the given moment. */
-export const latestStart = (now: number) => now + MAX_DAYS_AHEAD * DAY_MS;
+export const latestStart = (now: number) => latestStartTime(now, MAX_DAYS_AHEAD);
 
 type Fixture = Pick<MatchSummary, 'status' | 'kickoffAt'>;
 
@@ -84,12 +83,8 @@ export const validateAttendanceForm = (
 
   if (state.target === 'match' && !match) errors.matchId = t('validation.required');
   if (needsStartTime(state, match)) {
-    const iso = fromDateTimeLocalInput(state.startsAt);
-    const startsAt = iso ? new Date(iso).getTime() : null;
-    if (startsAt == null) errors.startsAt = t('validation.required');
-    else if (startsAt <= now) errors.startsAt = t('validation.future');
-    else if (startsAt > latestStart(now))
-      errors.startsAt = t('attendance.maxDaysAhead', { count: MAX_DAYS_AHEAD });
+    const startsAtError = startTimeError(state.startsAt, now, MAX_DAYS_AHEAD, t);
+    if (startsAtError) errors.startsAt = startsAtError;
   }
 
   if (state.audience === 'selected' && state.memberIds.length === 0)

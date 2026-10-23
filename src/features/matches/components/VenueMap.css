@@ -1,0 +1,64 @@
+/*
+ * Leaflet's chrome in the app's colour tokens, so it follows the light and dark themes. Unlayered like leaflet.css
+ * and loaded after it, so these rules win over its defaults by order and specificity.
+ */
+.venue-map.leaflet-container {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: inherit;
+}
+
+.venue-map .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px hsl(var(--shadow-color) / 0.12);
+}
+
+.venue-map .leaflet-bar a {
+  background-color: var(--surface);
+  border-bottom-color: var(--border);
+  color: var(--foreground);
+}
+
+.venue-map .leaflet-bar a:hover,
+.venue-map .leaflet-bar a:focus {
+  background-color: var(--surface-2);
+  color: var(--foreground);
+}
+
+.venue-map .leaflet-bar a.leaflet-disabled {
+  background-color: var(--surface-2);
+  color: var(--subtle);
+}
+
+.venue-map .leaflet-control-attribution {
+  background: color-mix(in oklab, var(--surface) 85%, transparent);
+  color: var(--muted);
+}
+
+.venue-map .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+/* The tiles only come in light colours; dimmed a little so the map does not glare in the dark theme. */
+.dark .venue-map .leaflet-tile-pane {
+  filter: brightness(0.82) saturate(0.85);
+}
+
+.venue-pin svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
+}
+
+.venue-pin path {
+  fill: var(--primary);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.venue-pin circle {
+  fill: #ffffff;
+}

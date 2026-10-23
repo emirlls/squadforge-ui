@@ -4,7 +4,8 @@ import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { ProfilePhotoPermissions } from '@/shared/domain/permissions';
+import { MyPlayerCardSection } from '@/features/playerCards/components/MyPlayerCardSection';
+import { ProfilePhotoPermissions, TeamPermissions } from '@/shared/domain/permissions';
 import { supportedLanguages } from '@/shared/i18n';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -219,6 +220,16 @@ export default function ProfilePage() {
   return (
     <div>
       <PageHeader title={t('profile.title')} description={t('profile.subtitle')} />
+      {/* Flex shares like the grid's columns below, so the photo card lines up with them; without photos the
+          player card takes the whole row. */}
+      <div className="mb-6 flex flex-col gap-6 empty:hidden xl:flex-row xl:items-start">
+        <Can permission={TeamPermissions.Default}>
+          <MyPlayerCardSection className="min-w-0 xl:flex-[1.4]" />
+        </Can>
+        <Can permission={ProfilePhotoPermissions.Default}>
+          <ProfilePhotoCard className="min-w-0 xl:flex-1" />
+        </Can>
+      </div>
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Card>
@@ -240,9 +251,6 @@ export default function ProfilePage() {
           <PermissionsCard />
         </div>
         <div className="space-y-6">
-          <Can permission={ProfilePhotoPermissions.Default}>
-            <ProfilePhotoCard />
-          </Can>
           <Card>
             <CardHeader icon={<Palette />} title={t('profile.preferences')} />
             <CardContent className="space-y-4">

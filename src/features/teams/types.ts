@@ -30,6 +30,8 @@ export interface Team {
   shortName: string | null;
   description: string | null;
   homeGround: string | null;
+  /** Plate code of the team's city (see the cities lookup). */
+  cityCode: number | null;
   primaryColor: string | null;
   secondaryColor: string | null;
   logoUrl: string | null;
@@ -48,6 +50,7 @@ export interface TeamSummary {
   memberCount: number;
   headCoachUserId: string;
   myRole: TeamRole | null;
+  cityCode: number | null;
 }
 
 export interface TeamProfileInput {
@@ -57,6 +60,8 @@ export interface TeamProfileInput {
   homeGround: string | null;
   primaryColor: string | null;
   secondaryColor: string | null;
+  /** The update replaces the whole profile, so null clears the city. */
+  cityCode: number | null;
 }
 
 export interface TeamCreateInput extends TeamProfileInput {

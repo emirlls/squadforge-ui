@@ -51,7 +51,7 @@ const toSquarePhoto = async (file: File) => {
 };
 
 /** The user's own photo for the squad cards; only shown while the admin has profile photos switched on. */
-export function ProfilePhotoCard() {
+export function ProfilePhotoCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const name = useCurrentUserName();
   const canUpdate = usePermission(ProfilePhotoPermissions.Update);
@@ -74,7 +74,7 @@ export function ProfilePhotoCard() {
   };
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader icon={<Camera />} title={t('profile.photo.title')} description={t('profile.photo.text')} />
       <CardContent>
         <div className="flex flex-col items-center gap-5 sm:flex-row">

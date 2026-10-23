@@ -1,4 +1,9 @@
-import type { AttendanceAnswer, PollPurpose, PollStatus } from '@/shared/domain/enums';
+import type {
+  AttendanceAnswer,
+  BoardApplicationStatus,
+  PollPurpose,
+  PollStatus,
+} from '@/shared/domain/enums';
 
 /**
  * Server-to-client hub methods (HubConstants.Methods) and their payloads (the distributed event ETOs,
@@ -40,6 +45,16 @@ export interface HubEvents {
   };
   /** The result is official and the predictions have earned their points. */
   ScorePredictionsSettled: { matchId: string; teamIds: string[] };
+  /** Someone applied to (or updated their application to) a listing; the whole team is told, without details. */
+  BoardApplicationSubmitted: { listingId: string; teamId: string; applicationId: string };
+  /** The head coach decided on an application; only the applicant is told. */
+  BoardApplicationDecided: {
+    listingId: string;
+    applicationId: string;
+    applicantUserId: string;
+    listingTitle: string;
+    status: BoardApplicationStatus;
+  };
   MatchScheduled: { matchId: string; homeTeamId: string; awayTeamId: string; kickoffAt: string | null };
   MatchUpdated: { matchId: string; homeTeamId: string; awayTeamId: string | null; updatedByTeamId: string };
   MatchResultProposed: {

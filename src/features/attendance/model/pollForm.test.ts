@@ -79,7 +79,7 @@ describe('validateAttendanceForm', () => {
       'validation.future',
     );
     expect(validateAttendanceForm(free({ startsAt: input(61 * DAY) }), undefined, t, NOW).startsAt).toBe(
-      'attendance.maxDaysAhead',
+      'validation.maxDaysAhead',
     );
     expect(validateAttendanceForm(free({ audience: 'selected' }), undefined, t, NOW).memberIds).toBe(
       'validation.selectAtLeast',

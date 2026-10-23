@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { CitySelect } from '@/features/lookups/components/CitySelect';
 import { isHexColor } from '@/shared/lib/color';
 import { Field, Input, Textarea } from '@/shared/ui/Form';
 import type { TeamCreateInput, TeamProfileInput } from '../types';
@@ -25,6 +26,7 @@ const createSchema = (t: TFunction) =>
     homeGround: optionalText(128, t),
     primaryColor: optionalColor(t),
     secondaryColor: optionalColor(t),
+    cityCode: z.number().int().nullable(),
     displayName: optionalText(64, t),
   });
 
@@ -73,6 +75,7 @@ const toValues = (input?: Partial<TeamProfileInput>): Values => ({
   homeGround: input?.homeGround ?? '',
   primaryColor: input?.primaryColor ?? '#16a34a',
   secondaryColor: input?.secondaryColor ?? '#0b1220',
+  cityCode: input?.cityCode ?? null,
   displayName: '',
 });
 
@@ -110,6 +113,7 @@ export function TeamProfileForm({ formId, defaultValues, withDisplayName, onSubm
           homeGround: orNull(values.homeGround),
           primaryColor: orNull(values.primaryColor),
           secondaryColor: orNull(values.secondaryColor),
+          cityCode: values.cityCode,
           displayName: orNull(values.displayName),
         }),
       )}
@@ -130,6 +134,27 @@ export function TeamProfileForm({ formId, defaultValues, withDisplayName, onSubm
         >
           <Input placeholder={t('teams.homeGroundPlaceholder')} {...register('homeGround')} />
         </Field>
+        <Controller
+          control={control}
+          name="cityCode"
+          render={({ field }) => (
+            <Field
+              className="sm:col-span-2"
+              label={t('teams.city')}
+              hint={t('teams.cityHint')}
+              optional
+              optionalLabel={t('common.optional')}
+            >
+              <CitySelect
+                name={field.name}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                placeholder={t('teams.noCity')}
+              />
+            </Field>
+          )}
+        />
         <Controller
           control={control}
           name="primaryColor"

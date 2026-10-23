@@ -37,6 +37,18 @@ describe('team paths', () => {
   it('match the /teams/:teamId/predictions route', () => {
     expect(paths.teamPredictions('t1')).toBe('/teams/t1/predictions');
   });
+
+  it('match the /teams/:teamId/board routes', () => {
+    expect(paths.teamBoard('t1')).toBe('/teams/t1/board');
+    expect(paths.teamBoardListing('t1', 'l1')).toBe('/teams/t1/board/l1');
+  });
+});
+
+describe('board path', () => {
+  it('matches the global /board route and opens its applications tab', () => {
+    expect(paths.board).toBe('/board');
+    expect(paths.myBoardApplications).toBe('/board?view=mine');
+  });
 });
 
 describe('administration paths', () => {

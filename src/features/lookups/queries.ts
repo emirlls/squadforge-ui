@@ -10,7 +10,8 @@ import {
   type SkillAttribute,
 } from '@/shared/domain/enums';
 import { lookupApi } from './api';
-import type { LookupItem } from './types';
+import { sortCitiesByName } from './model/cities';
+import type { City, LookupItem } from './types';
 
 export const lookupKeys = {
   all: (language: string) => ['lookups', language] as const,
@@ -78,4 +79,26 @@ export const useLabels = () => {
     }),
     [data, maps, position],
   );
+};
+
+/**
+ * The provinces from the lookups (plate code order, and alphabetically for pickers) and a lookup by plate code;
+ * empty while lookups load.
+ */
+export const useCities = () => {
+  const { data } = useLookups();
+
+  return useMemo(() => {
+    const cities = data?.cities ?? [];
+    const byCode = new Map(cities.map((city) => [city.code, city]));
+    const city = (code: number | null | undefined): City | undefined =>
+      code == null ? undefined : byCode.get(code);
+    return {
+      ready: !!data,
+      cities,
+      byName: sortCitiesByName(cities),
+      city,
+      cityName: (code: number | null | undefined) => city(code)?.name ?? '',
+    };
+  }, [data]);
 };

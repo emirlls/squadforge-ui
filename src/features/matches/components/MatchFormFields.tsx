@@ -1,49 +1,27 @@
-import { LocateFixed } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toDateTimeLocalInput } from '@/shared/lib/datetime';
-import { Button } from '@/shared/ui/Button';
 import { Field, Input, Textarea } from '@/shared/ui/Form';
 import { MAX_DURATION, MIN_DURATION, type MatchFormErrors, type MatchFormState } from '../model/matchForm';
+import { VenueLocationField } from './VenueLocationField';
 
-/** Kick-off, duration, venue (with "use my location") and notes; both head coaches can edit these. */
+/** Kick-off, duration, venue (with an optional point on a map) and notes; both head coaches can edit these. */
 export function MatchFormFields({
   state,
   onChange,
   errors,
+  cityCode,
 }: {
   state: MatchFormState;
   onChange: (state: MatchFormState) => void;
   errors: MatchFormErrors;
+  /** The team's city, where the venue map opens while no point is marked. */
+  cityCode: number | null;
 }) {
   const { t } = useTranslation();
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState<string | null>(null);
-  const set = (key: keyof MatchFormState) => (value: string) => onChange({ ...state, [key]: value });
-
-  const useMyLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationError(t('matches.locationFailed'));
-      return;
-    }
-    setLocating(true);
-    setLocationError(null);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false);
-        onChange({
-          ...state,
-          latitude: position.coords.latitude.toFixed(6),
-          longitude: position.coords.longitude.toFixed(6),
-        });
-      },
-      () => {
-        setLocating(false);
-        setLocationError(t('matches.locationFailed'));
-      },
-      { enableHighAccuracy: true, timeout: 10_000 },
-    );
-  };
+  const set =
+    <K extends keyof MatchFormState>(key: K) =>
+    (value: MatchFormState[K]) =>
+      onChange({ ...state, [key]: value });
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -72,18 +50,8 @@ export function MatchFormFields({
       <Field label={t('matches.venueAddress')} optional optionalLabel={t('common.optional')}>
         <Input value={state.venueAddress} maxLength={256} onChange={(e) => set('venueAddress')(e.target.value)} />
       </Field>
-      <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 sm:col-span-2">
-        <Field label={t('matches.latitude')} error={errors.latitude}>
-          <Input inputMode="decimal" value={state.latitude} onChange={(e) => set('latitude')(e.target.value)} />
-        </Field>
-        <Field label={t('matches.longitude')} error={errors.longitude}>
-          <Input inputMode="decimal" value={state.longitude} onChange={(e) => set('longitude')(e.target.value)} />
-        </Field>
-        <Button variant="secondary" onClick={useMyLocation} loading={locating} aria-label={t('matches.useMyLocation')}>
-          {!locating && <LocateFixed />}
-          <span className="hidden sm:inline">{t('matches.useMyLocation')}</span>
-        </Button>
-        {locationError && <p className="col-span-3 text-xs text-danger">{locationError}</p>}
+      <div className="sm:col-span-2">
+        <VenueLocationField value={state.location} onChange={set('location')} cityCode={cityCode} />
       </div>
       <Field className="sm:col-span-2" label={t('matches.notes')} optional optionalLabel={t('common.optional')}>
         <Textarea
