@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginWithReturn, safeReturnUrl } from './paths';
+import { loginWithReturn, paths, safeReturnUrl } from './paths';
 
 describe('return urls', () => {
   it('keeps in-app paths', () => {
@@ -25,5 +25,25 @@ describe('return urls', () => {
   it('builds login and register links with the encoded target', () => {
     expect(loginWithReturn('/join/team/abc')).toBe('/login?returnUrl=%2Fjoin%2Fteam%2Fabc');
     expect(loginWithReturn('/join/team/abc', 'register')).toBe('/register?returnUrl=%2Fjoin%2Fteam%2Fabc');
+  });
+});
+
+describe('team paths', () => {
+  it('match the /teams/:teamId/attendance routes', () => {
+    expect(paths.teamAttendance('t1')).toBe('/teams/t1/attendance');
+    expect(paths.teamAttendancePoll('t1', 'p1')).toBe('/teams/t1/attendance/p1');
+  });
+
+  it('match the /teams/:teamId/predictions route', () => {
+    expect(paths.teamPredictions('t1')).toBe('/teams/t1/predictions');
+  });
+});
+
+describe('administration paths', () => {
+  it('match the /admin routes', () => {
+    expect(paths.adminUsers).toBe('/admin/users');
+    expect(paths.adminRoles).toBe('/admin/roles');
+    expect(paths.adminTeams).toBe('/admin/teams');
+    expect(paths.adminSettings).toBe('/admin/settings');
   });
 });

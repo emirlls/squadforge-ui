@@ -6,7 +6,8 @@ import type { Team, TeamAdminListInput, TeamCreateInput, TeamMemberUpdateInput, 
 export const teamKeys = {
   all: ['teams'] as const,
   mine: () => [...teamKeys.all, 'mine'] as const,
-  detail: (id: string) => [...teamKeys.all, 'detail', id] as const,
+  details: () => [...teamKeys.all, 'detail'] as const,
+  detail: (id: string) => [...teamKeys.details(), id] as const,
   admin: (input: TeamAdminListInput) => [...teamKeys.all, 'admin', input] as const,
 };
 

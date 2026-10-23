@@ -1,4 +1,4 @@
-import type { PollPurpose, PollStatus } from '@/shared/domain/enums';
+import type { AttendanceAnswer, PollPurpose, PollStatus } from '@/shared/domain/enums';
 
 /**
  * Server-to-client hub methods (HubConstants.Methods) and their payloads (the distributed event ETOs,
@@ -20,6 +20,26 @@ export interface HubEvents {
   PollBallotSubmitted: { pollId: string; teamId: string; ballotCount: number };
   PollCandidatesAdded: { pollId: string; teamId: string; candidateMemberIds: string[] };
   PollClosed: { pollId: string; teamId: string; matchId: string | null; purpose: PollPurpose; status: PollStatus };
+  AttendancePollOpened: {
+    pollId: string;
+    teamId: string;
+    matchId: string | null;
+    title: string;
+    startsAt: string;
+  };
+  /** Invitees added, rescheduled with its match or cancelled. */
+  AttendancePollUpdated: { pollId: string; teamId: string; isCancelled: boolean };
+  AttendanceResponded: { pollId: string; teamId: string; teamMemberId: string; answer: AttendanceAnswer };
+  /** A member predicted or changed their prediction (home - away); only their own team is told. */
+  ScorePredictionSubmitted: {
+    matchId: string;
+    teamId: string;
+    teamMemberId: string;
+    homeScore: number;
+    awayScore: number;
+  };
+  /** The result is official and the predictions have earned their points. */
+  ScorePredictionsSettled: { matchId: string; teamIds: string[] };
   MatchScheduled: { matchId: string; homeTeamId: string; awayTeamId: string; kickoffAt: string | null };
   MatchUpdated: { matchId: string; homeTeamId: string; awayTeamId: string | null; updatedByTeamId: string };
   MatchResultProposed: {

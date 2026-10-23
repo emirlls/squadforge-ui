@@ -2,10 +2,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import i18n from '@/shared/i18n';
 import { paths } from '@/shared/config/paths';
 import { PollPurpose, TeamRole } from '@/shared/domain/enums';
+import { attendanceKeys } from '@/features/attendance/queries';
 import { lineupKeys } from '@/features/lineups/queries';
 import { matchKeys } from '@/features/matches/queries';
 import { pollKeys } from '@/features/polls/queries';
 import type { Poll } from '@/features/polls/types';
+import { ownPredictionKey, predictionKeys } from '@/features/predictions/queries';
 import { statisticsKeys } from '@/features/statistics/queries';
 import { teamKeys } from '@/features/teams/queries';
 import type { TeamSummary } from '@/features/teams/types';
@@ -38,6 +40,23 @@ const coaches = (queryClient: QueryClient, teamId: string | null | undefined) =>
 const myTeamAmong = (queryClient: QueryClient, ...teamIds: (string | null | undefined)[]) =>
   teamIds.find((id) => !!id && myTeams(queryClient).some((team) => team.id === id)) ?? null;
 
+/**
+ * A match change moves it between the prediction lists, opens or locks its predictions and feeds the forecast
+ * (kick-off, team sheets, result), for both teams.
+ */
+const invalidateMatchPredictions = (
+  queryClient: QueryClient,
+  matchId: string,
+  ...teamIds: (string | null)[]
+) => {
+  for (const teamId of teamIds) {
+    if (!teamId) continue;
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.lists(teamId) });
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.match(teamId, matchId) });
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.forecast(teamId, matchId) });
+  }
+};
+
 const invalidateMatch = (
   queryClient: QueryClient,
   { matchId, homeTeamId, awayTeamId }: { matchId: string; homeTeamId: string; awayTeamId: string | null },
@@ -46,6 +65,7 @@ const invalidateMatch = (
   void queryClient.invalidateQueries({ queryKey: matchKeys.teamLists(homeTeamId) });
   if (awayTeamId) void queryClient.invalidateQueries({ queryKey: matchKeys.teamLists(awayTeamId) });
   void queryClient.invalidateQueries({ queryKey: statisticsKeys.match(matchId) });
+  invalidateMatchPredictions(queryClient, matchId, homeTeamId, awayTeamId);
 };
 
 const invalidateTeamStatistics = (queryClient: QueryClient, ...teamIds: (string | null)[]) => {
@@ -53,6 +73,18 @@ const invalidateTeamStatistics = (queryClient: QueryClient, ...teamIds: (string 
     if (teamId) void queryClient.invalidateQueries({ queryKey: statisticsKeys.team(teamId) });
   }
 };
+
+const invalidateAttendancePoll = (
+  queryClient: QueryClient,
+  { pollId, teamId }: { pollId: string; teamId: string },
+) => {
+  void queryClient.invalidateQueries({ queryKey: attendanceKeys.detail(pollId) });
+  void queryClient.invalidateQueries({ queryKey: attendanceKeys.lists(teamId) });
+};
+
+/** Whole-team attendance polls ask newcomers too and leavers drop out of every poll; no attendance event says so. */
+const invalidateAttendanceMembers = (queryClient: QueryClient) =>
+  void queryClient.invalidateQueries({ queryKey: attendanceKeys.all });
 
 /**
  * What every hub event does to the UI: which cached queries become stale and which events are worth a toast.
@@ -67,6 +99,7 @@ export const realtimeHandlers: HandlerMap = {
   MemberJoined: ({ teamId, userId, displayName }, { queryClient, currentUserId, notify }) => {
     void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
     void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
+    invalidateAttendanceMembers(queryClient);
     if (userId !== currentUserId) {
       notify({
         tone: 'success',
@@ -89,6 +122,9 @@ export const realtimeHandlers: HandlerMap = {
     void queryClient.invalidateQueries({ queryKey: teamKeys.detail(teamId) });
     void queryClient.invalidateQueries({ queryKey: teamKeys.mine() });
     void queryClient.invalidateQueries({ queryKey: lineupKeys.all(teamId) });
+    invalidateAttendanceMembers(queryClient);
+    // Leavers drop out of the prediction leaderboard.
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.leaderboard(teamId) });
   },
 
   LineupChanged: ({ teamId, lineupId, isDeleted }, { queryClient }) => {
@@ -141,6 +177,44 @@ export const realtimeHandlers: HandlerMap = {
         action: { label: i18n.t('realtime.open'), to: paths.poll(teamId, pollId) },
       });
     }
+  },
+
+  AttendancePollOpened: ({ pollId, teamId, title }, { queryClient, notify }) => {
+    void queryClient.invalidateQueries({ queryKey: attendanceKeys.lists(teamId) });
+    if (consumeOwnAction(`AttendancePollOpened:${teamId}`)) return;
+    notify({
+      tone: 'info',
+      message: i18n.t('realtime.attendancePollOpened', { title }),
+      action: { label: i18n.t('realtime.open'), to: paths.teamAttendancePoll(teamId, pollId) },
+    });
+  },
+
+  AttendancePollUpdated: (payload, { queryClient }) => invalidateAttendancePoll(queryClient, payload),
+
+  AttendanceResponded: (payload, { queryClient }) => {
+    // The caller's own answer is in the cache already (optimistic update, then the poll the API returned).
+    if (consumeOwnAction(`AttendanceResponded:${payload.pollId}`)) return;
+    invalidateAttendancePoll(queryClient, payload);
+  },
+
+  ScorePredictionSubmitted: ({ matchId, teamId, teamMemberId }, { queryClient }) => {
+    // The caller's own prediction is in the cache already (the match the API returned).
+    if (consumeOwnAction(ownPredictionKey(matchId, teamMemberId))) return;
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.lists(teamId) });
+    void queryClient.invalidateQueries({ queryKey: predictionKeys.match(teamId, matchId) });
+  },
+
+  ScorePredictionsSettled: ({ teamIds }, { queryClient, notify }) => {
+    // Points on the settled match and the leaderboard change, and the match moves to the settled list.
+    for (const teamId of teamIds) {
+      void queryClient.invalidateQueries({ queryKey: predictionKeys.team(teamId) });
+    }
+    const teamId = myTeamAmong(queryClient, ...teamIds);
+    notify({
+      tone: 'success',
+      message: i18n.t('realtime.predictionsSettled'),
+      action: teamId ? { label: i18n.t('realtime.open'), to: paths.teamPredictions(teamId) } : undefined,
+    });
   },
 
   MatchScheduled: (payload, { queryClient, notify }) => {

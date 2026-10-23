@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { ProfilePhotoPermissions } from '@/shared/domain/permissions';
 import { supportedLanguages } from '@/shared/i18n';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useTheme } from '@/shared/hooks/useTheme';
@@ -13,7 +14,9 @@ import { Card, CardContent, CardHeader } from '@/shared/ui/Card';
 import { Field, Input, Select } from '@/shared/ui/Form';
 import { Segmented } from '@/shared/ui/Segmented';
 import { ErrorState, PageHeader, Skeleton } from '@/shared/ui/States';
+import { Can } from '../components/Can';
 import { PasswordInput } from '../components/PasswordInput';
+import { ProfilePhotoCard } from '../components/ProfilePhotoCard';
 import {
   useChangePassword,
   useCurrentUser,
@@ -237,6 +240,9 @@ export default function ProfilePage() {
           <PermissionsCard />
         </div>
         <div className="space-y-6">
+          <Can permission={ProfilePhotoPermissions.Default}>
+            <ProfilePhotoCard />
+          </Can>
           <Card>
             <CardHeader icon={<Palette />} title={t('profile.preferences')} />
             <CardContent className="space-y-4">

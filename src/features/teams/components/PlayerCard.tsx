@@ -2,6 +2,7 @@ import { Crown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLabels } from '@/features/lookups/queries';
 import { SkillAttribute, TeamRole } from '@/shared/domain/enums';
+import { useImageFallback } from '@/shared/hooks/useImageFallback';
 import { isHexColor, readableTextColor } from '@/shared/lib/color';
 import { cn } from '@/shared/lib/cn';
 import { formatRating, ratingTier, type RatingTier } from '@/shared/lib/format';
@@ -24,7 +25,45 @@ const featured: SkillAttribute[] = [
   SkillAttribute.Physicality,
 ];
 
-/** FIFA-style player card: overall rating, best position and the main attributes. */
+/** Badges on top of a photo get a darker, blurred backing to stay readable. */
+const ON_PHOTO_BADGE = 'bg-black/45 backdrop-blur-sm';
+
+/** The team shirt in the team colour with the shirt number on it. */
+const Shirt = ({
+  color,
+  number,
+  className,
+  numberClassName,
+}: {
+  color: string;
+  number: number | null;
+  className?: string;
+  numberClassName?: string;
+}) => (
+  <div className={cn('relative grid place-items-center', className)}>
+    <svg viewBox="0 0 64 64" className="absolute inset-0 size-full drop-shadow-lg" aria-hidden="true">
+      <path
+        d="M20 6 32 10 44 6 58 16 52 28 46 25V58H18V25L12 28 6 16Z"
+        fill={color}
+        stroke="rgba(255,255,255,0.6)"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+    <span
+      className={cn('relative font-display font-extrabold', numberClassName)}
+      style={{ color: readableTextColor(color) }}
+    >
+      {number ?? ''}
+    </span>
+  </div>
+);
+
+/**
+ * FIFA-style player card: overall rating, best position and the main attributes. With a profile photo the picture
+ * is the card art, fading into the tier gradient, and the shirt shrinks to a badge under the position; without one
+ * the shirt is the art.
+ */
 export const PlayerCard = ({
   member,
   teamColor,
@@ -45,6 +84,7 @@ export const PlayerCard = ({
   const rated = member.skillRatings.some((r) => r.voteCount > 0);
   const shirt = isHexColor(teamColor) ? teamColor : '#16a34a';
   const position = member.bestPosition ?? member.primaryPosition;
+  const photo = useImageFallback(member.photoUrl);
 
   return (
     <button
@@ -57,8 +97,20 @@ export const PlayerCard = ({
       )}
     >
       <span className="pointer-events-none absolute -top-16 -right-10 size-40 rounded-full bg-white/10 blur-2xl transition group-hover:bg-white/20" />
+      {/* Before the header in the DOM, so the rating and badges paint over it. Spans the header and the art row. */}
+      {photo.src && (
+        <img
+          src={photo.src}
+          alt=""
+          onError={photo.onError}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="pointer-events-none absolute top-0 right-0 h-40 w-3/4 object-cover mask-b-from-50% mask-l-from-55% transition duration-300 motion-safe:group-hover:scale-105"
+        />
+      )}
       <div className="relative flex items-start justify-between">
-        <div className="leading-none">
+        <div className={cn('leading-none', photo.src && 'drop-shadow-md')}>
           <div className="font-display text-4xl font-extrabold tabular">{formatRating(member.overallRating)}</div>
           <div className="mt-1 font-display text-sm font-bold tracking-widest opacity-90">
             {position ? labels.positionCode(position) : '—'}
@@ -66,30 +118,41 @@ export const PlayerCard = ({
         </div>
         <div className="flex flex-col items-end gap-1">
           {member.role === TeamRole.HeadCoach && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase',
+                photo.src && ON_PHOTO_BADGE,
+              )}
+            >
               <Crown className="size-3" /> {t('teams.coachBadge')}
             </span>
           )}
           {isMe && (
-            <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase">{t('common.you')}</span>
+            <span
+              className={cn(
+                'rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase',
+                photo.src && ON_PHOTO_BADGE,
+              )}
+            >
+              {t('common.you')}
+            </span>
           )}
         </div>
       </div>
 
-      <div className="relative mx-auto my-3 grid size-16 place-items-center">
-        <svg viewBox="0 0 64 64" className="absolute inset-0 size-full drop-shadow-lg" aria-hidden="true">
-          <path
-            d="M20 6 32 10 44 6 58 16 52 28 46 25V58H18V25L12 28 6 16Z"
-            fill={shirt}
-            stroke="rgba(255,255,255,0.6)"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
+      {photo.src ? (
+        // Same height as the shirt below, so cards with and without a photo line up in the squad grid.
+        <div className="relative my-3 h-16">
+          <Shirt
+            color={shirt}
+            number={member.shirtNumber}
+            className="absolute top-0 left-0 size-9"
+            numberClassName="mt-1 text-sm"
           />
-        </svg>
-        <span className="relative mt-2 font-display text-xl font-extrabold" style={{ color: readableTextColor(shirt) }}>
-          {member.shirtNumber ?? ''}
-        </span>
-      </div>
+        </div>
+      ) : (
+        <Shirt color={shirt} number={member.shirtNumber} className="mx-auto my-3 size-16" numberClassName="mt-2 text-xl" />
+      )}
 
       <div className="relative truncate text-center font-display text-lg font-bold tracking-wide uppercase">
         {member.displayName}

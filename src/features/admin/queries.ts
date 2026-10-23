@@ -1,7 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { permissionApi, roleApi, userApi } from './api';
+import { authKeys } from '@/features/auth/queries';
+import { teamKeys } from '@/features/teams/queries';
+import { featureSettingApi, permissionApi, roleApi, userApi } from './api';
 import type {
+  FeatureSettings,
   IdentityListInput,
   IdentityRoleInput,
   IdentityRoleUpdateInput,
@@ -19,6 +22,10 @@ export const identityKeys = {
   roles: (input: IdentityListInput) => [...identityKeys.all, 'roles', input] as const,
   permissions: (providerName: PermissionProviderName, providerKey: string, language: string) =>
     ['permissions', providerName, providerKey, language] as const,
+};
+
+export const featureSettingKeys = {
+  all: ['feature-settings'] as const,
 };
 
 export const useUsers = (input: IdentityListInput) =>
@@ -120,5 +127,27 @@ export const useUpdatePermissions = (providerName: PermissionProviderName, provi
       void queryClient.invalidateQueries({ queryKey: ['application-configuration'] });
     },
     meta: { successMessage: t('admin.permissions.saved') },
+  });
+};
+
+export const useFeatureSettings = () => useQuery({ queryKey: featureSettingKeys.all, queryFn: featureSettingApi.get });
+
+/**
+ * A switch changes what every user sees, so everything it affects is reloaded: the settings in the application
+ * configuration, the profile photo card and the photos on the squad cards. The settings themselves are awaited,
+ * so the switch keeps its new position until they arrive.
+ */
+export const useUpdateFeatureSettings = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (input: FeatureSettings) => featureSettingApi.update(input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['application-configuration'] });
+      void queryClient.invalidateQueries({ queryKey: authKeys.profilePhoto() });
+      void queryClient.invalidateQueries({ queryKey: teamKeys.all });
+      return queryClient.invalidateQueries({ queryKey: featureSettingKeys.all });
+    },
+    meta: { successMessage: t('admin.settings.saved') },
   });
 };

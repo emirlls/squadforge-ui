@@ -14,6 +14,9 @@ export const paths = {
   poll: (teamId: string, pollId: string) => `/teams/${teamId}/polls/${pollId}`,
   teamMatches: (teamId: string) => `/teams/${teamId}/matches`,
   match: (teamId: string, matchId: string) => `/teams/${teamId}/matches/${matchId}`,
+  teamAttendance: (teamId: string) => `/teams/${teamId}/attendance`,
+  teamAttendancePoll: (teamId: string, pollId: string) => `/teams/${teamId}/attendance/${pollId}`,
+  teamPredictions: (teamId: string) => `/teams/${teamId}/predictions`,
   teamStats: (teamId: string) => `/teams/${teamId}/stats`,
   teamSettings: (teamId: string) => `/teams/${teamId}/settings`,
   joinTeam: (token: string) => `/join/team/${token}`,
@@ -21,6 +24,7 @@ export const paths = {
   adminTeams: '/admin/teams',
   adminUsers: '/admin/users',
   adminRoles: '/admin/roles',
+  adminSettings: '/admin/settings',
 } as const;
 
 /** Builds /login?returnUrl=… so the user comes back to where they were. */

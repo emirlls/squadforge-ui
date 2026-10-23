@@ -10,7 +10,7 @@ import { Button } from '@/shared/ui/Button';
 import { Card, CardContent, CardHeader } from '@/shared/ui/Card';
 import { useConfirm } from '@/shared/ui/ConfirmDialog';
 import { EmptyState } from '@/shared/ui/States';
-import { LogoUploader } from '../components/LogoUploader';
+import { LOGO_MAX_SIZE_MB, LogoUploader } from '../components/LogoUploader';
 import { TeamProfileForm } from '../components/TeamProfileForm';
 import { useTeamContext } from '../context';
 import { useDeleteTeam, useUpdateTeam } from '../queries';
@@ -98,7 +98,7 @@ export default function TeamSettingsPage() {
           <CardHeader
             icon={<ImageIcon />}
             title={t('teams.settings.logo')}
-            description={t('teams.settings.logoText', { size: 2 })}
+            description={t('common.imageHint', { size: LOGO_MAX_SIZE_MB })}
           />
           <CardContent>
             <LogoUploader team={team} />

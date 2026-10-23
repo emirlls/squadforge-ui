@@ -85,6 +85,12 @@ export const MatchAwardType = {
 } as const;
 export type MatchAwardType = ValueOf<typeof MatchAwardType>;
 
+export const AttendanceAnswer = { Yes: 1, No: 2, Maybe: 3 } as const;
+export type AttendanceAnswer = ValueOf<typeof AttendanceAnswer>;
+
+export const PredictionResult = { Missed: 1, CorrectOutcome: 2, ExactScore: 3 } as const;
+export type PredictionResult = ValueOf<typeof PredictionResult>;
+
 const positionCodes: Record<PlayerPosition, string> = {
   1: 'GK',
   2: 'RB',

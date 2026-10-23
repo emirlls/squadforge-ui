@@ -1,10 +1,13 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import {
+  AttendancePollPermissions,
+  FeatureSettingPermissions,
   IdentityPermissions,
   LineupPermissions,
   MatchPermissions,
   PollPermissions,
+  ScorePredictionPermissions,
   StatisticsPermissions,
   TeamPermissions,
 } from '@/shared/domain/permissions';
@@ -112,6 +115,28 @@ export const router = createBrowserRouter([
                         ],
                       },
                       {
+                        path: 'attendance',
+                        element: <RequirePermission permission={AttendancePollPermissions.Default} />,
+                        children: [
+                          {
+                            index: true,
+                            element: page(() => import('@/features/attendance/pages/AttendancePage')),
+                          },
+                          {
+                            path: ':pollId',
+                            element: page(() => import('@/features/attendance/pages/AttendanceDetailPage')),
+                          },
+                        ],
+                      },
+                      {
+                        path: 'predictions',
+                        element: (
+                          <RequirePermission permission={ScorePredictionPermissions.Default}>
+                            {page(() => import('@/features/predictions/pages/PredictionsPage'))}
+                          </RequirePermission>
+                        ),
+                      },
+                      {
                         path: 'stats',
                         element: (
                           <RequirePermission permission={StatisticsPermissions.Default}>
@@ -156,6 +181,14 @@ export const router = createBrowserRouter([
                     element: (
                       <RequirePermission permission={TeamPermissions.ViewAll}>
                         {page(() => import('@/features/admin/pages/AdminTeamsPage'))}
+                      </RequirePermission>
+                    ),
+                  },
+                  {
+                    path: 'settings',
+                    element: (
+                      <RequirePermission permission={FeatureSettingPermissions.Default}>
+                        {page(() => import('@/features/admin/pages/AdminSettingsPage'))}
                       </RequirePermission>
                     ),
                   },

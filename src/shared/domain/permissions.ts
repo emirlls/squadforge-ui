@@ -48,6 +48,32 @@ export const StatisticsPermissions = {
   Default: 'SquadForge.Statistics.Default',
 } as const;
 
+/** "Who is coming?" polls; opening and managing one also needs the head coach role (the API checks both). */
+export const AttendancePollPermissions = {
+  Default: 'SquadForge.AttendancePolls.Default',
+  Create: 'SquadForge.AttendancePolls.Create',
+  Respond: 'SquadForge.AttendancePolls.Respond',
+  Manage: 'SquadForge.AttendancePolls.Manage',
+} as const;
+
+/** Score predictions; every member of a team playing the match may predict, and only teammates see them. */
+export const ScorePredictionPermissions = {
+  Default: 'SquadForge.ScorePredictions.Default',
+  Predict: 'SquadForge.ScorePredictions.Predict',
+} as const;
+
+/** The user's own photo; every player has them, uploads also need the admin switch to be on. */
+export const ProfilePhotoPermissions = {
+  Default: 'SquadForge.ProfilePhotos.Default',
+  Update: 'SquadForge.ProfilePhotos.Update',
+} as const;
+
+/** Platform-wide feature switches; only the admin role has them. */
+export const FeatureSettingPermissions = {
+  Default: 'SquadForge.FeatureSettings.Default',
+  Update: 'SquadForge.FeatureSettings.Update',
+} as const;
+
 /** ABP Identity module permissions (users, roles and their permission grants); only the admin role has them. */
 export const IdentityPermissions = {
   Users: {
@@ -76,5 +102,9 @@ export type PermissionName =
   | PermissionsOf<typeof PollPermissions>
   | PermissionsOf<typeof MatchPermissions>
   | PermissionsOf<typeof StatisticsPermissions>
+  | PermissionsOf<typeof AttendancePollPermissions>
+  | PermissionsOf<typeof ScorePredictionPermissions>
+  | PermissionsOf<typeof ProfilePhotoPermissions>
+  | PermissionsOf<typeof FeatureSettingPermissions>
   | PermissionsOf<typeof IdentityPermissions.Users>
   | PermissionsOf<typeof IdentityPermissions.Roles>;
