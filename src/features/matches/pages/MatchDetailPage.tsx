@@ -1,14 +1,23 @@
 import { ArrowLeft, CheckCheck, Hourglass, Link2, NotebookText, RefreshCw, Vote } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { MatchAttendanceCard } from '@/features/attendance/components/MatchAttendanceCard';
 import { usePermissions } from '@/features/auth/queries';
 import { CreateMatchReviewDialog } from '@/features/polls/components/CreateMatchReviewDialog';
 import { PollCard } from '@/features/polls/components/PollCard';
 import { usePolls } from '@/features/polls/queries';
+import { MatchPredictionCard } from '@/features/predictions/components/MatchPredictionCard';
+import { hasPredictions } from '@/features/predictions/model/predictions';
 import { useTeamContext } from '@/features/teams/context';
 import { paths } from '@/shared/config/paths';
 import { MatchSide, MatchStatus } from '@/shared/domain/enums';
-import { MatchPermissions, PollPermissions, StatisticsPermissions } from '@/shared/domain/permissions';
+import {
+  AttendancePollPermissions,
+  MatchPermissions,
+  PollPermissions,
+  ScorePredictionPermissions,
+  StatisticsPermissions,
+} from '@/shared/domain/permissions';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { formatRelative } from '@/shared/lib/datetime';
 import { shareLinks } from '@/shared/lib/links';
@@ -163,6 +172,12 @@ function MatchView({ match }: { match: Match }) {
           <NotebookText className="mt-0.5 size-4 shrink-0 text-primary" />
           <p className="text-sm whitespace-pre-line">{match.notes}</p>
         </Card>
+      )}
+
+      {has(AttendancePollPermissions.Default) && <MatchAttendanceCard match={match} />}
+
+      {has(ScorePredictionPermissions.Default) && hasPredictions(match.status) && (
+        <MatchPredictionCard match={match} />
       )}
 
       <div>

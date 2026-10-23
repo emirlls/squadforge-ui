@@ -4,6 +4,11 @@ export interface PagedResult<T> {
   items: T[];
 }
 
+/** ABP ListResultDto<T>. */
+export interface ListResult<T> {
+  items: T[];
+}
+
 /** ABP PagedResultRequestDto. */
 export interface PagedRequest {
   skipCount?: number;

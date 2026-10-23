@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useLabels } from '@/features/lookups/queries';
+import { MemberMultiSelect } from '@/features/teams/components/MemberMultiSelect';
 import type { Team } from '@/features/teams/types';
 import { paths } from '@/shared/config/paths';
 import { allSkillAttributes, SkillAttribute } from '@/shared/domain/enums';
@@ -14,7 +15,6 @@ import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/Dialog';
 import { Field, Input, Textarea } from '@/shared/ui/Form';
 import { Switch } from '@/shared/ui/Switch';
 import { useCreateSkillAssessment } from '../queries';
-import { MemberMultiSelect } from './MemberMultiSelect';
 
 /** PollConstants.MinDurationMinutes */
 const MIN_DURATION_MS = 5 * 60_000;

@@ -116,7 +116,7 @@ export function SuggestDialog({
                     className="text-xs font-medium text-primary hover:underline"
                     onClick={() => setAvailable(new Set(allSelected ? [] : members.map((m) => m.id)))}
                   >
-                    {t('lineups.selectAll')}
+                    {t('common.selectAll')}
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">

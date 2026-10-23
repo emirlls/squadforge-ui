@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu as MenuIcon,
+  Settings,
   Shield,
   UserCog,
   UserRound,
@@ -14,13 +15,13 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { useCurrentUser, useLogout, usePermissions } from '@/features/auth/queries';
+import { useCurrentUser, useCurrentUserName, useLogout, usePermissions } from '@/features/auth/queries';
 import { RealtimeIndicator } from '@/features/realtime/RealtimeIndicator';
 import { TeamCrest } from '@/features/teams/components/TeamCrest';
 import { useMyTeams } from '@/features/teams/queries';
 import { paths } from '@/shared/config/paths';
 import { TeamRole } from '@/shared/domain/enums';
-import { IdentityPermissions, TeamPermissions } from '@/shared/domain/permissions';
+import { FeatureSettingPermissions, IdentityPermissions, TeamPermissions } from '@/shared/domain/permissions';
 import { cn } from '@/shared/lib/cn';
 import { Avatar } from '@/shared/ui/Avatar';
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '@/shared/ui/Menu';
@@ -37,9 +38,9 @@ const navItemClass = ({ isActive }: { isActive: boolean }) =>
 function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
+  const name = useCurrentUserName();
   const logout = useLogout();
   const navigate = useNavigate();
-  const name = [user?.name, user?.surName].filter(Boolean).join(' ') || user?.userName || '';
 
   return (
     <Menu>
@@ -118,6 +119,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     { to: paths.adminUsers, label: t('nav.adminUsers'), icon: <UserCog />, visible: has(IdentityPermissions.Users.Default) },
     { to: paths.adminRoles, label: t('nav.adminRoles'), icon: <KeyRound />, visible: has(IdentityPermissions.Roles.Default) },
     { to: paths.adminTeams, label: t('nav.adminTeams'), icon: <Shield />, visible: has(TeamPermissions.ViewAll) },
+    { to: paths.adminSettings, label: t('nav.adminSettings'), icon: <Settings />, visible: has(FeatureSettingPermissions.Default) },
   ].filter((link) => link.visible);
 
   return (

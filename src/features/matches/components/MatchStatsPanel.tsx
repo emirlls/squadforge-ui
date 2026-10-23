@@ -4,13 +4,11 @@ import { useLabels } from '@/features/lookups/queries';
 import { useMatchStatistics } from '@/features/statistics/queries';
 import type { TeamMatchStatistics } from '@/features/statistics/types';
 import { TeamCrest } from '@/features/teams/components/TeamCrest';
-import { MatchAwardType, MatchOutcome } from '@/shared/domain/enums';
+import { MatchAwardType } from '@/shared/domain/enums';
 import { formatRating } from '@/shared/lib/format';
-import { Badge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
 import { ErrorState, SectionTitle, Skeleton } from '@/shared/ui/States';
-
-const outcomeTone = { [MatchOutcome.Win]: 'success', [MatchOutcome.Draw]: 'neutral', [MatchOutcome.Loss]: 'danger' } as const;
+import { OutcomeBadge } from './OutcomeBadge';
 
 function SideStatistics({ side }: { side: TeamMatchStatistics }) {
   const { t } = useTranslation();
@@ -24,7 +22,7 @@ function SideStatistics({ side }: { side: TeamMatchStatistics }) {
           <TeamCrest team={side.team} size="sm" />
           <span className="truncate font-display text-lg font-bold tracking-wide uppercase">{side.team.name}</span>
         </div>
-        {side.outcome && <Badge tone={outcomeTone[side.outcome]}>{t(`enums.outcome.${side.outcome}`)}</Badge>}
+        {side.outcome && <OutcomeBadge outcome={side.outcome} />}
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-2">

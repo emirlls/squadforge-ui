@@ -6,6 +6,7 @@ import { TeamCrest } from '@/features/teams/components/TeamCrest';
 import { Button } from '@/shared/ui/Button';
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/ui/Dialog';
 import { Field, Select, Textarea } from '@/shared/ui/Form';
+import { ScoreStepper } from '@/shared/ui/ScoreStepper';
 import {
   useCancelMatch,
   useSubmitMatchResult,
@@ -16,9 +17,6 @@ import { useNow } from '@/shared/hooks/useNow';
 import { matchFormFrom, toMatchDetails, validateMatchForm, type MatchFormState } from '../model/matchForm';
 import type { Match } from '../types';
 import { MatchFormFields } from './MatchFormFields';
-
-/** MatchConstants.MaxScore */
-const MAX_SCORE = 99;
 
 export function EditMatchDetailsDialog({ match }: { match: Match }) {
   const { t } = useTranslation();
@@ -123,28 +121,6 @@ export function SubmitTeamSheetDialog({ match, teamId }: { match: Match; teamId:
   );
 }
 
-const ScoreStepper = ({ value, onChange, label }: { value: number; onChange: (value: number) => void; label: string }) => (
-  <div className="flex items-center gap-2" role="group" aria-label={label}>
-    <button
-      type="button"
-      onClick={() => onChange(Math.max(0, value - 1))}
-      className="grid size-10 place-items-center rounded-xl border border-border text-xl font-bold hover:bg-surface-2"
-      aria-label="-1"
-    >
-      −
-    </button>
-    <span className="w-14 text-center font-display text-5xl font-extrabold tabular">{value}</span>
-    <button
-      type="button"
-      onClick={() => onChange(Math.min(MAX_SCORE, value + 1))}
-      className="grid size-10 place-items-center rounded-xl border border-border text-xl font-bold hover:bg-surface-2"
-      aria-label="+1"
-    >
-      +
-    </button>
-  </div>
-);
-
 export function SubmitResultDialog({ match, label }: { match: Match; label?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -195,7 +171,7 @@ export function SubmitResultDialog({ match, label }: { match: Match; label?: str
               <div key={i} className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface-2/60 p-4">
                 {team && <TeamCrest team={team} size="lg" />}
                 <span className="max-w-full truncate text-center font-display text-lg font-bold uppercase">{team?.name}</span>
-                <ScoreStepper value={value} onChange={set} label={team?.name ?? ''} />
+                <ScoreStepper value={value} onChange={set} label={team?.name ?? ''} size="lg" />
               </div>
             ))}
           </div>

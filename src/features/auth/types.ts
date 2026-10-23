@@ -54,6 +54,12 @@ export interface ChangePasswordInput {
   newPassword: string;
 }
 
+/** SquadForge ProfilePhotoDto: the admin switch and the user's own photo (null without one or while it is off). */
+export interface ProfilePhoto {
+  isEnabled: boolean;
+  photoUrl: string | null;
+}
+
 /** ABP Account SendPasswordResetCodeDto (appName is added by the API client). */
 export interface SendPasswordResetCodeInput {
   email: string;

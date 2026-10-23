@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useLabels } from '@/features/lookups/queries';
 import type { Match } from '@/features/matches/types';
+import { MemberMultiSelect } from '@/features/teams/components/MemberMultiSelect';
 import type { Team } from '@/features/teams/types';
 import { paths } from '@/shared/config/paths';
 import { allAwardTypes, MatchAwardType, MatchSide, PollQuestionType } from '@/shared/domain/enums';
@@ -16,7 +17,6 @@ import { Field, Input, Textarea } from '@/shared/ui/Form';
 import { Switch } from '@/shared/ui/Switch';
 import { useCreateMatchReview } from '../queries';
 import type { MatchReviewQuestionInput } from '../types';
-import { MemberMultiSelect } from './MemberMultiSelect';
 
 /** PollConstants.MaxQuestions */
 const MAX_QUESTIONS = 10;

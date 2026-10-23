@@ -21,6 +21,7 @@ const member = (id: string, joinedAt: string): TeamMember => ({
   overallRating: 6,
   bestPosition: null,
   skillRatings: [],
+  photoUrl: null,
 });
 
 const poll = (candidateIds: string[], overrides: Partial<Poll> = {}): Poll => ({

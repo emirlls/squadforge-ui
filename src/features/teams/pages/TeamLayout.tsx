@@ -1,13 +1,27 @@
-import { ArrowLeft, BarChart3, CalendarDays, Crown, LayoutGrid, MapPin, Settings, Users, Vote } from 'lucide-react';
+import {
+  ArrowLeft,
+  BarChart3,
+  CalendarCheck,
+  CalendarDays,
+  Crown,
+  LayoutGrid,
+  MapPin,
+  Settings,
+  Target,
+  Users,
+  Vote,
+} from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useParams } from 'react-router';
 import { useCurrentUser, usePermissions } from '@/features/auth/queries';
 import { paths } from '@/shared/config/paths';
 import {
+  AttendancePollPermissions,
   LineupPermissions,
   MatchPermissions,
   PollPermissions,
+  ScorePredictionPermissions,
   StatisticsPermissions,
   TeamPermissions,
 } from '@/shared/domain/permissions';
@@ -85,6 +99,18 @@ export default function TeamLayout() {
       label: t('teams.tabs.matches'),
       icon: <CalendarDays />,
       visible: has(MatchPermissions.Default),
+    },
+    {
+      to: paths.teamAttendance(teamId),
+      label: t('teams.tabs.attendance'),
+      icon: <CalendarCheck />,
+      visible: has(AttendancePollPermissions.Default),
+    },
+    {
+      to: paths.teamPredictions(teamId),
+      label: t('teams.tabs.predictions'),
+      icon: <Target />,
+      visible: has(ScorePredictionPermissions.Default),
     },
     {
       to: paths.teamStats(teamId),

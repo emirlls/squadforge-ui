@@ -1,6 +1,7 @@
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MemberMultiSelect } from '@/features/teams/components/MemberMultiSelect';
 import type { TeamMember } from '@/features/teams/types';
 import { useNow } from '@/shared/hooks/useNow';
 import { parseApiDate } from '@/shared/lib/datetime';
@@ -10,7 +11,6 @@ import { Card, CardContent, CardHeader } from '@/shared/ui/Card';
 import { addableMembers } from '../model/candidates';
 import { useAddPollCandidates } from '../queries';
 import type { Poll } from '../types';
-import { MemberMultiSelect } from './MemberMultiSelect';
 
 /** Head coach: members who are not candidates yet (mostly players who joined after the poll opened) can be added. */
 export function AddCandidatesCard({ poll, members }: { poll: Poll; members: TeamMember[] }) {

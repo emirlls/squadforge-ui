@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { teamKeys } from '@/features/teams/queries';
 import { selectIsAuthenticated, useSessionStore } from '@/shared/auth/sessionStore';
 import { tokenManager } from '@/shared/auth/tokenManager';
 import type { PermissionName } from '@/shared/domain/permissions';
-import { accountApi } from './api';
+import { accountApi, profilePhotoApi } from './api';
 import type {
   ApplicationConfiguration,
   ChangePasswordInput,
@@ -22,6 +23,7 @@ import type {
 export const authKeys = {
   applicationConfiguration: (scope: 'user' | 'anonymous') => ['application-configuration', scope] as const,
   profile: () => ['account', 'profile'] as const,
+  profilePhoto: () => ['account', 'profile-photo'] as const,
   passwordResetToken: (token: PasswordResetToken) =>
     ['account', 'password-reset-token', token.userId, token.resetToken] as const,
 };
@@ -42,6 +44,12 @@ export const useApplicationConfiguration = () => {
 export const useCurrentUser = () => {
   const { data } = useApplicationConfiguration();
   return data?.currentUser.isAuthenticated ? data.currentUser : null;
+};
+
+/** "Name Surname", or the user name when neither is set. */
+export const useCurrentUserName = () => {
+  const user = useCurrentUser();
+  return [user?.name, user?.surName].filter(Boolean).join(' ') || user?.userName || '';
 };
 
 /** Permission checks against auth.grantedPolicies from the application configuration. */
@@ -158,6 +166,38 @@ export const useChangePassword = () => {
   return useMutation({
     mutationFn: (input: ChangePasswordInput) => accountApi.changePassword(input),
     meta: { successMessage: t('profile.passwordChanged') },
+  });
+};
+
+export const useProfilePhoto = () => useQuery({ queryKey: authKeys.profilePhoto(), queryFn: profilePhotoApi.get });
+
+/** The photo also shows on the user's squad cards, so the teams are reloaded with it. */
+const useProfilePhotoRefresh = () => {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: authKeys.profilePhoto() });
+    void queryClient.invalidateQueries({ queryKey: teamKeys.details() });
+  };
+};
+
+/** Expects the already cropped and downscaled image (see ProfilePhotoCard). */
+export const useUploadProfilePhoto = () => {
+  const refresh = useProfilePhotoRefresh();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: (file: File) => profilePhotoApi.upload(file),
+    onSuccess: refresh,
+    meta: { successMessage: t('profile.photo.uploaded') },
+  });
+};
+
+export const useDeleteProfilePhoto = () => {
+  const refresh = useProfilePhotoRefresh();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: () => profilePhotoApi.delete(),
+    onSuccess: refresh,
+    meta: { successMessage: t('profile.photo.removed') },
   });
 };
 

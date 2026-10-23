@@ -1,5 +1,5 @@
 import { MatchSide, MatchStatus } from '@/shared/domain/enums';
-import type { Match } from './types';
+import type { Match, MatchSummary } from './types';
 
 export const upcomingStatuses: MatchStatus[] = [MatchStatus.AwaitingOpponent, MatchStatus.Scheduled, MatchStatus.ResultPending];
 
@@ -11,6 +11,10 @@ export const myTeamOf = (match: Match) =>
 
 export const opponentOf = (match: Match) =>
   match.mySide === MatchSide.Home ? match.awayTeam : match.mySide === MatchSide.Away ? match.homeTeam : null;
+
+/** The other side of a fixture listed for the given team (null while awaiting an opponent). */
+export const opponentFor = (match: Pick<MatchSummary, 'homeTeam' | 'awayTeam'>, teamId: string) =>
+  match.homeTeam.id === teamId ? match.awayTeam : match.homeTeam;
 
 export const canEditDetails = (match: Match) =>
   match.canManage && (match.status === MatchStatus.AwaitingOpponent || match.status === MatchStatus.Scheduled);

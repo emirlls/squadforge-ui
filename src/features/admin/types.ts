@@ -67,10 +67,6 @@ export interface IdentityListInput extends PagedRequest {
   sorting?: string;
 }
 
-export interface ListResult<T> {
-  items: T[];
-}
-
 /** Who a permission is managed for: a role (R, key = role name) or a user (U, key = user id). */
 export type PermissionProviderName = 'R' | 'U';
 
@@ -103,4 +99,10 @@ export interface PermissionList {
 export interface PermissionUpdate {
   name: string;
   isGranted: boolean;
+}
+
+/** Platform-wide feature switches (SquadForge FeatureSettingsDto). */
+export interface FeatureSettings {
+  /** Users may upload a profile photo and the photos show on the squad cards. */
+  profilePhotosEnabled: boolean;
 }

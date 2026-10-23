@@ -1,6 +1,7 @@
-import { api } from '@/shared/api/http';
-import type { PagedResult } from '@/shared/api/types';
+import { SQUAD_FORGE, api } from '@/shared/api/http';
+import type { ListResult, PagedResult } from '@/shared/api/types';
 import type {
+  FeatureSettings,
   IdentityListInput,
   IdentityRole,
   IdentityRoleInput,
@@ -8,7 +9,6 @@ import type {
   IdentityUser,
   IdentityUserCreateInput,
   IdentityUserUpdateInput,
-  ListResult,
   PermissionList,
   PermissionProviderName,
   PermissionUpdate,
@@ -17,6 +17,7 @@ import type {
 const users = '/api/identity/users';
 const roles = '/api/identity/roles';
 const permissions = '/api/permission-management/permissions';
+const featureSettings = `${SQUAD_FORGE}/admin/feature-settings`;
 
 /** ABP Identity module (AbpIdentity.Users.*). */
 export const userApi = {
@@ -47,4 +48,10 @@ export const permissionApi = {
       `${permissions}?providerName=${providerName}&providerKey=${encodeURIComponent(providerKey)}`,
       { permissions: changes },
     ),
+};
+
+/** Platform-wide feature switches (SquadForge.FeatureSettings.*). */
+export const featureSettingApi = {
+  get: () => api.get<FeatureSettings>(featureSettings),
+  update: (input: FeatureSettings) => api.put<FeatureSettings>(featureSettings, input),
 };

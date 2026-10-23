@@ -20,6 +20,8 @@ export interface TeamMember {
   overallRating: number;
   bestPosition: PlayerPosition | null;
   skillRatings: SkillRating[];
+  /** Null without a photo and while profile photos are switched off by the admin. */
+  photoUrl: string | null;
 }
 
 export interface Team {
