@@ -59,7 +59,8 @@ http.interceptors.response.use(undefined, async (error: unknown) => {
 /** Unwraps the response body. */
 export const api = {
   get: async <T>(url: string, params?: object) => (await http.get<T>(url, { params })).data,
-  post: async <T>(url: string, body?: unknown) => (await http.post<T>(url, body)).data,
+  post: async <T>(url: string, body?: unknown, headers?: Record<string, string>) =>
+    (await http.post<T>(url, body, { headers })).data,
   put: async <T>(url: string, body?: unknown) => (await http.put<T>(url, body)).data,
   delete: async <T = void>(url: string) => (await http.delete<T>(url)).data,
   upload: async <T>(url: string, form: FormData) => (await http.post<T>(url, form)).data,
