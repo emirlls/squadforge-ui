@@ -165,6 +165,13 @@ export const en: Translation = {
     heroFeaturePolls: 'Skill ratings decided by team votes',
     heroFeatureMatches: 'Challenge links for the rival head coach',
   },
+  captcha: {
+    verifying: 'Verifying…',
+    timeout: "The bot check didn't finish in time. Please try again.",
+    unavailable: "The bot check couldn't be loaded. Check your internet connection or ad blocker and try again.",
+    notice: 'This form is protected by Cloudflare Turnstile.',
+    privacyPolicy: 'Privacy policy',
+  },
   validation: {
     required: 'This field is required.',
     minLength: 'Must be at least {{count}} characters.',

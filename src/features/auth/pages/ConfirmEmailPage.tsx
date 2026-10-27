@@ -13,7 +13,9 @@ import { Field, Input } from '@/shared/ui/Form';
 import { PageLoader } from '@/shared/ui/Spinner';
 import { ErrorState } from '@/shared/ui/States';
 import { AuthNotice } from '../components/AuthNotice';
+import { CaptchaNotice } from '../components/CaptchaNotice';
 import { RESEND_COOLDOWN_SECONDS } from '../components/ResendConfirmationButton';
+import { useCaptcha } from '../hooks/useCaptcha';
 import { isConfirmationLinkRejected } from '../model/accountErrors';
 import { useConfirmEmail, useIsAuthenticated, useSendEmailConfirmation } from '../queries';
 import type { ConfirmEmailInput } from '../types';
@@ -21,7 +23,8 @@ import type { ConfirmEmailInput } from '../types';
 /** The link cannot work any more: mails a fresh one, leading to the same place as the old one. */
 function RequestNewLink({ returnUrl, loginHref }: { returnUrl?: string; loginHref: string | null }) {
   const { t } = useTranslation();
-  const send = useSendEmailConfirmation();
+  const captcha = useCaptcha('email-confirmation');
+  const send = useSendEmailConfirmation(captcha.getToken);
   const cooldown = useCooldown(RESEND_COOLDOWN_SECONDS);
 
   const schema = useMemo(
@@ -51,13 +54,17 @@ function RequestNewLink({ returnUrl, loginHref }: { returnUrl?: string; loginHre
         <Field label={t('auth.userNameOrEmail')} error={errors.userNameOrEmail?.message}>
           <Input autoComplete="username" autoFocus {...register('userNameOrEmail')} />
         </Field>
+        {captcha.widget}
         <Button type="submit" size="lg" className="w-full" loading={send.isPending} disabled={cooldown.remaining > 0}>
           {!send.isPending && <Send />}
-          {cooldown.remaining > 0
-            ? t('auth.resendConfirmationIn', { count: cooldown.remaining })
-            : t('auth.requestNewLink')}
+          {captcha.verifying
+            ? t('captcha.verifying')
+            : cooldown.remaining > 0
+              ? t('auth.resendConfirmationIn', { count: cooldown.remaining })
+              : t('auth.requestNewLink')}
         </Button>
       </form>
+      <CaptchaNotice className="mt-3" />
 
       {loginHref && (
         <p className="mt-6 text-center text-sm text-muted">

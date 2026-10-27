@@ -164,6 +164,14 @@ export const tr = {
     heroFeaturePolls: 'Takım oylamasıyla yetenek puanları',
     heroFeatureMatches: 'Rakip teknik direktöre meydan okuma linki',
   },
+  captcha: {
+    verifying: 'Doğrulanıyor…',
+    timeout: 'Robot doğrulaması zamanında tamamlanamadı. Tekrar dene.',
+    unavailable:
+      'Robot doğrulaması yüklenemedi. İnternet bağlantını ya da reklam engelleyicini kontrol edip tekrar dene.',
+    notice: 'Bu form Cloudflare Turnstile ile korunuyor.',
+    privacyPolicy: 'Gizlilik politikası',
+  },
   validation: {
     required: 'Bu alan zorunlu.',
     minLength: 'En az {{count}} karakter olmalı.',

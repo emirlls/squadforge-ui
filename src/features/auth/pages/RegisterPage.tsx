@@ -10,8 +10,10 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button } from '@/shared/ui/Button';
 import { Field, FormError, Input } from '@/shared/ui/Form';
 import { AuthNotice } from '../components/AuthNotice';
+import { CaptchaNotice } from '../components/CaptchaNotice';
 import { PasswordInput } from '../components/PasswordInput';
 import { ResendConfirmationButton } from '../components/ResendConfirmationButton';
+import { useCaptcha } from '../hooks/useCaptcha';
 import { useRegister } from '../queries';
 import { passwordSchema } from '../validation';
 
@@ -19,7 +21,13 @@ export default function RegisterPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('auth.goToRegister'));
   const [params] = useSearchParams();
-  const registerAccount = useRegister();
+  const registerCaptcha = useCaptcha('register');
+  // The confirmation mail right after sign-up needs a token of its own; solved only then, unnoticed.
+  const confirmationCaptcha = useCaptcha('email-confirmation', { execution: 'execute' });
+  const registerAccount = useRegister({
+    getRegisterToken: registerCaptcha.getToken,
+    getConfirmationToken: confirmationCaptcha.getToken,
+  });
 
   const schema = useMemo(
     () =>
@@ -111,11 +119,18 @@ export default function RegisterPage() {
         <Field label={t('auth.confirmPassword')} error={errors.confirmPassword?.message}>
           <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
         </Field>
+        {registerCaptcha.widget}
+        {confirmationCaptcha.widget}
         <Button type="submit" size="lg" className="w-full" loading={registerAccount.isPending}>
           {!registerAccount.isPending && <UserPlus />}
-          {registerAccount.isPending ? t('auth.creatingAccount') : t('auth.createAccount')}
+          {registerCaptcha.verifying
+            ? t('captcha.verifying')
+            : registerAccount.isPending
+              ? t('auth.creatingAccount')
+              : t('auth.createAccount')}
         </Button>
       </form>
+      <CaptchaNotice className="mt-3" />
 
       <p className="mt-6 text-center text-sm text-muted">
         {t('auth.haveAccount')}{' '}

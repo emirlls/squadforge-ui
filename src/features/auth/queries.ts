@@ -8,6 +8,7 @@ import { selectIsAuthenticated, useSessionStore } from '@/shared/auth/sessionSto
 import { tokenManager } from '@/shared/auth/tokenManager';
 import type { PermissionName } from '@/shared/domain/permissions';
 import { accountApi, profilePhotoApi } from './api';
+import { captchaSiteKey, type GetCaptchaToken } from './model/captcha';
 import type {
   ApplicationConfiguration,
   ChangePasswordInput,
@@ -41,6 +42,9 @@ export const useApplicationConfiguration = () => {
   const authenticated = useIsAuthenticated();
   return useQuery(applicationConfigurationQuery(authenticated));
 };
+
+/** Public Cloudflare Turnstile site key, or null while the bot check is off. */
+export const useCaptchaSiteKey = () => captchaSiteKey(useApplicationConfiguration().data);
 
 export const useCurrentUser = () => {
   const { data } = useApplicationConfiguration();
@@ -96,16 +100,24 @@ export const useLogin = () => {
 
 /**
  * Creates the account and mails its confirmation link. Signing in has to wait for the confirmation, so no
- * session is started here.
+ * session is started here. Both requests pass the bot check, each with a token solved for its own action.
  */
-export const useRegister = () => {
+export const useRegister = ({
+  getRegisterToken,
+  getConfirmationToken,
+}: {
+  getRegisterToken: GetCaptchaToken;
+  getConfirmationToken: GetCaptchaToken;
+}) => {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: async ({ returnUrl, ...input }: RegisterInput & { returnUrl?: string }) => {
-      await accountApi.register(input);
+      await accountApi.register(input, await getRegisterToken());
       // The account exists from here on: a failed mail must not look like a failed sign-up (the user can resend).
-      const mailSent = await accountApi
-        .sendEmailConfirmation({ userNameOrEmail: input.emailAddress, returnUrl })
+      const mailSent = await getConfirmationToken()
+        .then((captchaToken) =>
+          accountApi.sendEmailConfirmation({ userNameOrEmail: input.emailAddress, returnUrl }, captchaToken),
+        )
         .then(
           () => true,
           () => false,
@@ -203,9 +215,10 @@ export const useDeleteProfilePhoto = () => {
   });
 };
 
-export const useSendPasswordResetCode = () =>
+export const useSendPasswordResetCode = (getCaptchaToken: GetCaptchaToken) =>
   useMutation({
-    mutationFn: (input: SendPasswordResetCodeInput) => accountApi.sendPasswordResetCode(input),
+    mutationFn: async (input: SendPasswordResetCodeInput) =>
+      accountApi.sendPasswordResetCode(input, await getCaptchaToken()),
     meta: { silentError: true },
   });
 
@@ -228,10 +241,11 @@ export const useResetPassword = () => {
 };
 
 /** The answer never tells whether the account exists or still needs confirming, so the toast stays neutral. */
-export const useSendEmailConfirmation = () => {
+export const useSendEmailConfirmation = (getCaptchaToken: GetCaptchaToken) => {
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: (input: SendEmailConfirmationInput) => accountApi.sendEmailConfirmation(input),
+    mutationFn: async (input: SendEmailConfirmationInput) =>
+      accountApi.sendEmailConfirmation(input, await getCaptchaToken()),
     meta: { successMessage: t('auth.confirmationResent') },
   });
 };
