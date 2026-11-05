@@ -963,8 +963,6 @@ export const tr = {
       week: 'Maç haftası',
       card: 'Oyuncu kartı',
       season: 'Sezon',
-      signIn: 'Giriş yap',
-      start: 'Ücretsiz başla',
       sections: 'Tanıtım bölümleri',
     },
     hero: {
@@ -972,8 +970,6 @@ export const tr = {
       question: '“Kim geliyor?”',
       answer: 'Kadro hazır.',
       lead: 'WhatsApp grubundaki bitmeyen sayım burada biter. Katılım anketi, sürükle-bırak diziliş, takım arkadaşlarının oylarıyla şekillenen oyuncu kartları ve skor tahminleri: halı saha takımın tek yerde.',
-      primary: 'Takımını kur',
-      secondary: 'Giriş yap',
       note: 'Ücretsiz · Kurulum yok · Telefonda da çalışır',
       replay: 'Tekrar izle',
       visualLabel:
@@ -1115,12 +1111,10 @@ export const tr = {
     },
     kickoff: {
       title: 'Perşembeye hazır mısın?',
-      text: 'Takımını kur, davet linkini gruba at. Gerisini SquadForge halleder.',
-      s1: 'Takımını kur',
-      s2: 'Linki gruba at',
-      s3: 'Sahaya çık',
-      primary: 'Ücretsiz kayıt ol',
-      secondary: 'Zaten hesabım var',
+      text: 'Üç adımda perşembe maçı hazır; gerisini SquadForge halleder.',
+      s1: 'Giriş yap',
+      s2: 'Takımını kur',
+      s3: 'Linki gruba at',
     },
     footer: {
       rights: '© {{year}} SquadForge',

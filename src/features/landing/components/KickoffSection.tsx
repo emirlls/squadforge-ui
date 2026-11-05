@@ -1,12 +1,11 @@
-import { ArrowRight } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Brand } from '@/app/layouts/Brand';
 import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
-import { ButtonLink } from '@/shared/ui/Button';
 import { useInView } from '../hooks/motion';
+import { SignInCta } from './Showcase';
 
 /** Halfway line, centre circle and both boxes of a pitch seen from the side, drawn in when on screen. */
 const lines = [
@@ -85,24 +84,7 @@ export function KickoffSection() {
             ))}
           </ol>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink
-              to={paths.register}
-              size="lg"
-              className="group bg-white text-[#0d1622] shadow-none hover:bg-white/90"
-            >
-              {t('landing.kickoff.primary')}
-              <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-            </ButtonLink>
-            <ButtonLink
-              to={paths.login}
-              size="lg"
-              variant="outline"
-              className="border-white/50 text-white hover:bg-white/10"
-            >
-              {t('landing.kickoff.secondary')}
-            </ButtonLink>
-          </div>
+          <SignInCta onPitch className="mt-10" />
         </div>
       </div>
     </section>
@@ -120,10 +102,10 @@ export function LandingFooter() {
         </div>
         <nav className="flex items-center gap-5 text-sm font-medium text-muted">
           <Link to={paths.login} className="hover:text-foreground">
-            {t('landing.nav.signIn')}
+            {t('auth.signIn')}
           </Link>
           <Link to={paths.register} className="hover:text-foreground">
-            {t('landing.kickoff.primary')}
+            {t('auth.goToRegister')}
           </Link>
         </nav>
         <p className="text-xs text-subtle">

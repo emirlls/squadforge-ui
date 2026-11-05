@@ -1,6 +1,10 @@
-import { Lock } from 'lucide-react';
+import { ArrowRight, Lock } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
+import { ButtonLink } from '@/shared/ui/Button';
 import { useInView } from '../hooks/motion';
 
 /** A screenshot in two widths (720 and 1400 px), cropped to 5:4. */
@@ -136,3 +140,35 @@ export const PhoneFrame = ({
     />
   </div>
 );
+
+/**
+ * The way in: everything starts at sign-in (a team is built after signing in); visitors without an account get
+ * the sign-up link, as on the login page.
+ */
+export const SignInCta = ({ onPitch, className }: { onPitch?: boolean; className?: string }) => {
+  const { t } = useTranslation();
+  return (
+    <div className={className}>
+      <ButtonLink
+        to={paths.login}
+        size="lg"
+        className={cn('group', onPitch && 'bg-white text-[#0d1622] shadow-none hover:bg-white/90')}
+      >
+        {t('auth.signIn')}
+        <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
+      </ButtonLink>
+      <p className={cn('mt-4 text-sm', onPitch ? 'text-white/80' : 'text-muted')}>
+        {t('auth.noAccount')}{' '}
+        <Link
+          to={paths.register}
+          className={cn(
+            'font-semibold underline-offset-4 hover:underline',
+            onPitch ? 'text-white' : 'text-primary',
+          )}
+        >
+          {t('auth.goToRegister')}
+        </Link>
+      </p>
+    </div>
+  );
+};

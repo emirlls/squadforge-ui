@@ -962,8 +962,6 @@ export const en: Translation = {
       week: 'Match week',
       card: 'Player card',
       season: 'Season',
-      signIn: 'Sign in',
-      start: 'Start for free',
       sections: 'Page sections',
     },
     hero: {
@@ -971,8 +969,6 @@ export const en: Translation = {
       question: '“Who’s in?”',
       answer: 'Squad’s set.',
       lead: 'The endless head count in the group chat ends here. Attendance polls, a drag-and-drop lineup, player cards shaped by your teammates’ votes and score predictions: your weekly game in one place.',
-      primary: 'Build your team',
-      secondary: 'Sign in',
       note: 'Free · Nothing to install · Works on your phone',
       replay: 'Play again',
       visualLabel:
@@ -1114,12 +1110,10 @@ export const en: Translation = {
     },
     kickoff: {
       title: 'Ready for Thursday?',
-      text: 'Build your team and drop the invite link in the group chat. SquadForge takes care of the rest.',
-      s1: 'Build your team',
-      s2: 'Share the link',
-      s3: 'Play',
-      primary: 'Sign up for free',
-      secondary: 'I already have an account',
+      text: 'Three steps to Thursday’s game; SquadForge takes care of the rest.',
+      s1: 'Sign in',
+      s2: 'Build your team',
+      s3: 'Share the link',
     },
     footer: {
       rights: '© {{year}} SquadForge',

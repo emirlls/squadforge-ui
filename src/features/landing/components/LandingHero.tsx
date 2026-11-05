@@ -1,12 +1,10 @@
-import { ArrowRight, LogIn } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
-import { ButtonLink } from '@/shared/ui/Button';
 import { prefersReducedMotion, useInView, useReducedMotion } from '../hooks/motion';
 import { HUDDLE_FINAL_STAGE, HuddleStage, huddleStageDuration } from '../model/huddle';
 import { HeroHuddle } from './HeroHuddle';
+import { SignInCta } from './Showcase';
 
 /**
  * Steps the hero animation forward once `started` (the stage is on screen: below the fold on small phones, it waits
@@ -104,17 +102,8 @@ export function LandingHero() {
             {t('landing.hero.lead')}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to={paths.register} size="lg" className="group">
-              {t('landing.hero.primary')}
-              <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-            </ButtonLink>
-            <ButtonLink to={paths.login} size="lg" variant="outline">
-              <LogIn />
-              {t('landing.hero.secondary')}
-            </ButtonLink>
-          </div>
-          <p className="mt-4 text-sm text-subtle">{t('landing.hero.note')}</p>
+          <SignInCta className="mt-8" />
+          <p className="mt-2 text-sm text-subtle">{t('landing.hero.note')}</p>
         </div>
 
         <div ref={stageRef}>

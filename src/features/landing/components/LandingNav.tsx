@@ -55,14 +55,8 @@ export function LandingNav() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <LanguageSwitch />
           <ThemeToggle />
-          <ButtonLink to={paths.login} variant="ghost" size="sm" className="hidden sm:inline-flex">
-            {t('landing.nav.signIn')}
-          </ButtonLink>
-          <ButtonLink to={paths.register} size="sm" className="hidden sm:inline-flex">
-            {t('landing.nav.start')}
-          </ButtonLink>
-          <ButtonLink to={paths.login} size="sm" className="sm:hidden">
-            {t('landing.nav.signIn')}
+          <ButtonLink to={paths.login} size="sm" className="ml-1">
+            {t('auth.signIn')}
           </ButtonLink>
         </div>
       </div>
