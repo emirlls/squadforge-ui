@@ -1,8 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useApplicationConfiguration, useIsAuthenticated, usePermissions } from '@/features/auth/queries';
 import { tokenManager } from '@/shared/auth/tokenManager';
-import { loginWithReturn, safeReturnUrl } from '@/shared/config/paths';
+import { loginWithReturn, paths, safeReturnUrl } from '@/shared/config/paths';
 import type { PermissionName } from '@/shared/domain/permissions';
 import { FullScreenLoader } from '@/shared/ui/Spinner';
 import { ErrorState } from '@/shared/ui/States';
@@ -32,6 +32,18 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
   }
 
   return children ?? <Outlet />;
+}
+
+/**
+ * The signed-in area, except that a visitor who opens the site root gets the landing page instead of the login
+ * redirect. Someone who was already in the app and loses the session there (logout, expiry) still goes to login.
+ */
+export function RequireAuthOrLanding({ landing }: { landing: ReactNode }) {
+  const authenticated = useIsAuthenticated();
+  const [arrivedSignedIn] = useState(authenticated);
+  const { pathname } = useLocation();
+  if (!authenticated && !arrivedSignedIn && pathname === paths.home) return landing;
+  return <RequireAuth />;
 }
 
 /** Login/register/password reset: signed-in users go straight to where they were heading. */

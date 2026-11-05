@@ -5,16 +5,9 @@ import { SkillAttribute } from '@/shared/domain/enums';
 import { useImageFallback } from '@/shared/hooks/useImageFallback';
 import { isHexColor, readableTextColor } from '@/shared/lib/color';
 import { cn } from '@/shared/lib/cn';
-import { formatRating, ratingTier, type RatingTier } from '@/shared/lib/format';
+import { formatRating, ratingTier } from '@/shared/lib/format';
 import { hasSkillVotes, type PlayerCardView } from '../model/playerCard';
-
-const tierStyles: Record<RatingTier, string> = {
-  elite:
-    'bg-[linear-gradient(155deg,#0f3b2f_0%,#14532d_40%,#065f46_70%,#a3e635_160%)] text-white border-lime-300/40',
-  gold: 'bg-[linear-gradient(155deg,#3b2a05_0%,#7c5a0b_45%,#d4a017_100%)] text-amber-50 border-amber-300/40',
-  silver: 'bg-[linear-gradient(155deg,#1e293b_0%,#475569_55%,#cbd5e1_140%)] text-slate-50 border-slate-300/30',
-  bronze: 'bg-[linear-gradient(155deg,#2b1408_0%,#7c3a12_55%,#c2773a_120%)] text-orange-50 border-orange-300/30',
-};
+import { playerCardTierStyles } from './playerCardTiers';
 
 const featured: SkillAttribute[] = [
   SkillAttribute.Pace,
@@ -29,7 +22,7 @@ const featured: SkillAttribute[] = [
 const ON_PHOTO_BADGE = 'bg-black/45 backdrop-blur-sm';
 
 /** The team shirt in the team colour with the shirt number on it. */
-const Shirt = ({
+export const Shirt = ({
   color,
   number,
   className,
@@ -89,7 +82,7 @@ export const PlayerCard = ({
     'relative flex w-full flex-col overflow-hidden rounded-[22px] border p-4 text-left shadow-card',
     onClick &&
       'group transition duration-200 hover:-translate-y-0.5 hover:shadow-pop focus-visible:ring-4 focus-visible:ring-primary-soft',
-    tierStyles[tier],
+    playerCardTierStyles[tier],
     className,
   );
 

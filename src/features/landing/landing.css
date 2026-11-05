@@ -1,0 +1,194 @@
+/* Landing page effects: scroll reveals, floodlights, the scoreboard ticker and chalk lines. Tokens come from index.css. */
+
+/* ---------- Scroll reveal ---------- */
+.sf-reveal {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms),
+    translate 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms);
+}
+.sf-reveal.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- Floodlights: two slow beams from the top corners ---------- */
+.sf-floodlights {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sf-floodlights::before,
+.sf-floodlights::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  width: 60%;
+  height: 150%;
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 165deg,
+    rgba(214, 255, 226, 0.09) 174deg,
+    rgba(214, 255, 226, 0.16) 180deg,
+    rgba(214, 255, 226, 0.09) 186deg,
+    transparent 195deg
+  );
+  filter: blur(14px);
+  transform-origin: 50% 0%;
+  animation: sf-sway 11s ease-in-out infinite alternate;
+}
+.sf-floodlights::before {
+  left: -18%;
+  rotate: -32deg;
+}
+.sf-floodlights::after {
+  right: -18%;
+  rotate: 32deg;
+  animation-delay: -5.5s;
+}
+:root:not(.dark) .sf-floodlights {
+  opacity: 0.55;
+  filter: hue-rotate(-10deg) saturate(3);
+}
+@keyframes sf-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---------- Hero ---------- */
+/* Hidden until it strikes: a round cap would otherwise leave a dot at the end. */
+.sf-strike {
+  opacity: 0;
+}
+.sf-strike.is-on {
+  opacity: 1;
+}
+.sf-strike path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.sf-strike.is-on path {
+  stroke-dashoffset: 0;
+}
+
+@keyframes sf-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+.sf-pop {
+  animation: sf-pop 0.42s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes sf-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.sf-shimmer {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: sf-shimmer 1.2s linear infinite;
+}
+
+/* Lines drawn once they are on screen: give each path pathLength="1". */
+.sf-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0ms);
+}
+.is-drawn .sf-draw {
+  stroke-dashoffset: 0;
+}
+
+/* The passing lane: marching chalk dashes. */
+.sf-pass-line {
+  stroke-dasharray: 1.4 1.8;
+  animation: sf-march 1.4s linear infinite;
+}
+@keyframes sf-march {
+  to {
+    stroke-dashoffset: -3.2;
+  }
+}
+
+/* ---------- Scoreboard ticker ---------- */
+.sf-ticker-track {
+  animation: sf-marquee 52s linear infinite;
+}
+.sf-ticker:hover .sf-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes sf-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+/* LED matrix: dark gaps between the light dots. */
+.sf-led::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, transparent 0.8px, rgba(2, 5, 7, 0.6) 1.25px);
+  background-size: 3px 3px;
+}
+
+/* ---------- Match week ---------- */
+.sf-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--border-strong);
+  transition:
+    color 0.4s ease,
+    -webkit-text-stroke-color 0.4s ease;
+}
+.sf-outline.is-active {
+  color: var(--primary);
+  -webkit-text-stroke-color: var(--primary);
+}
+
+/* ---------- Player card ---------- */
+.sf-tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sf-tilt.is-tracking {
+  transition: transform 0.08s linear;
+}
+.sf-glare {
+  background: radial-gradient(
+    circle at var(--gx, 30%) var(--gy, 0%),
+    rgba(255, 255, 255, 0.32),
+    transparent 55%
+  );
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-reveal {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .sf-floodlights::before,
+  .sf-floodlights::after,
+  .sf-ticker-track,
+  .sf-pass-line,
+  .sf-shimmer,
+  .sf-pop {
+    animation: none;
+  }
+  .sf-draw,
+  .sf-strike path,
+  .sf-tilt {
+    transition: none;
+  }
+}
