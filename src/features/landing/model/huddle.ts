@@ -3,7 +3,7 @@
  * 7-a-side 2-3-1 and pass the ball into the net. Names and ratings match the demo team in the screenshots.
  */
 
-export type HuddleMessageKey = 'emre' | 'burak' | 'kerem' | 'mert' | 'deniz' | 'arda' | 'can' | 'ozan';
+export type HuddleMessageKey = 'emre' | 'burak' | 'kerem' | 'mert' | 'deniz' | 'emir' | 'can' | 'ozan';
 
 /** A point on the stage in percent of its width and height. */
 export type StagePoint = readonly [x: number, y: number];
@@ -77,9 +77,9 @@ export const huddlePlayers: readonly HuddlePlayer[] = [
     spot: null,
   },
   {
-    key: 'arda',
-    name: 'Arda',
-    initials: 'AK',
+    key: 'emir',
+    name: 'Emir',
+    initials: 'EL',
     color: '#f43f5e',
     number: 9,
     code: 'ST',
@@ -134,7 +134,7 @@ export const huddleStageDuration = (stage: number) => {
 };
 
 /** The passing move, keeper to striker, and the goal it ends in. */
-export const passingRoute: readonly HuddleMessageKey[] = ['burak', 'mert', 'kerem', 'emre', 'ozan', 'arda'];
+export const passingRoute: readonly HuddleMessageKey[] = ['burak', 'mert', 'kerem', 'emre', 'ozan', 'emir'];
 export const GOAL_POINT: StagePoint = [50, 2.5];
 export const PASSING_MOVE_MS = 8000;
 

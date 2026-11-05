@@ -2,27 +2,27 @@ import { CalendarCheck2, LayoutGrid, Swords, Target, Vote, type LucideIcon } fro
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
-import attendanceLarge from '../assets/attendance-1400.webp';
-import attendanceSmall from '../assets/attendance-720.webp';
-import lineupLarge from '../assets/lineup-1400.webp';
-import lineupSmall from '../assets/lineup-720.webp';
-import matchLarge from '../assets/match-1400.webp';
-import matchSmall from '../assets/match-720.webp';
-import predictionsLarge from '../assets/predictions-1400.webp';
-import predictionsSmall from '../assets/predictions-720.webp';
-import squadLarge from '../assets/squad-1400.webp';
-import squadSmall from '../assets/squad-720.webp';
+import attendanceAt2x from '../assets/attendance-2x.webp';
+import attendanceAt1x from '../assets/attendance-1x.webp';
+import lineupAt2x from '../assets/lineup-2x.webp';
+import lineupAt1x from '../assets/lineup-1x.webp';
+import matchAt2x from '../assets/match-2x.webp';
+import matchAt1x from '../assets/match-1x.webp';
+import predictionsAt2x from '../assets/predictions-2x.webp';
+import predictionsAt1x from '../assets/predictions-1x.webp';
+import squadAt2x from '../assets/squad-2x.webp';
+import squadAt1x from '../assets/squad-1x.webp';
 import { landingSections } from '../model/sections';
 import { BrowserFrame, Eyebrow, Reveal, Screenshot, SectionTitle, type Shot } from './Showcase';
 
 type StepKey = 'attendance' | 'lineup' | 'predictions' | 'match' | 'squad';
 
 const steps: { key: StepKey; icon: LucideIcon; shot: Shot }[] = [
-  { key: 'attendance', icon: CalendarCheck2, shot: { small: attendanceSmall, large: attendanceLarge } },
-  { key: 'lineup', icon: LayoutGrid, shot: { small: lineupSmall, large: lineupLarge } },
-  { key: 'predictions', icon: Target, shot: { small: predictionsSmall, large: predictionsLarge } },
-  { key: 'match', icon: Swords, shot: { small: matchSmall, large: matchLarge } },
-  { key: 'squad', icon: Vote, shot: { small: squadSmall, large: squadLarge } },
+  { key: 'attendance', icon: CalendarCheck2, shot: { x1: attendanceAt1x, x2: attendanceAt2x } },
+  { key: 'lineup', icon: LayoutGrid, shot: { x1: lineupAt1x, x2: lineupAt2x } },
+  { key: 'predictions', icon: Target, shot: { x1: predictionsAt1x, x2: predictionsAt2x } },
+  { key: 'match', icon: Swords, shot: { x1: matchAt1x, x2: matchAt2x } },
+  { key: 'squad', icon: Vote, shot: { x1: squadAt1x, x2: squadAt2x } },
 ];
 
 /** The step crossing the middle of the screen. */
@@ -140,7 +140,7 @@ export function MatchWeek() {
                   ))}
                 </ul>
                 <BrowserFrame className="mt-8 lg:hidden">
-                  <Screenshot shot={step.shot} alt={t(`landing.week.${step.key}.alt`)} sizes="92vw" />
+                  <Screenshot shot={step.shot} alt={t(`landing.week.${step.key}.alt`)} />
                 </BrowserFrame>
               </article>
             );
@@ -156,7 +156,7 @@ export function MatchWeek() {
                     key={step.key}
                     shot={step.shot}
                     alt=""
-                    sizes="640px"
+
                     className={cn(
                       'absolute inset-0 transition duration-700',
                       index === active ? 'scale-100 opacity-100' : 'scale-[1.03] opacity-0',

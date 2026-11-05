@@ -7,10 +7,13 @@ import { cn } from '@/shared/lib/cn';
 import { ButtonLink } from '@/shared/ui/Button';
 import { useInView } from '../hooks/motion';
 
-/** A screenshot in two widths (720 and 1400 px), cropped to 5:4. */
+/**
+ * An app screen captured at 1x and 2x (lossless, 5:4). The window was narrowed for the capture, so the UI shows at
+ * close to its real size inside the frames instead of a shrunk desktop layout.
+ */
 export interface Shot {
-  small: string;
-  large: string;
+  x1: string;
+  x2: string;
 }
 
 /** Fades and lifts its content in when it scrolls into view. */
@@ -61,23 +64,12 @@ export const SectionTitle = ({
   </h2>
 );
 
-export const Screenshot = ({
-  shot,
-  alt,
-  className,
-  sizes = '(min-width: 1024px) 640px, 92vw',
-}: {
-  shot: Shot;
-  alt: string;
-  className?: string;
-  sizes?: string;
-}) => (
+export const Screenshot = ({ shot, alt, className }: { shot: Shot; alt: string; className?: string }) => (
   <img
-    src={shot.large}
-    srcSet={`${shot.small} 720w, ${shot.large} 1400w`}
-    sizes={sizes}
-    width={1400}
-    height={1120}
+    src={shot.x1}
+    srcSet={`${shot.x1} 1x, ${shot.x2} 2x`}
+    width={800}
+    height={640}
     alt={alt}
     loading="lazy"
     decoding="async"

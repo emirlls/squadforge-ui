@@ -1,26 +1,24 @@
 import { BarChart3, Megaphone, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import boardLarge from '../assets/board-1400.webp';
-import boardSmall from '../assets/board-720.webp';
-import statsLarge from '../assets/stats-1400.webp';
-import statsSmall from '../assets/stats-720.webp';
+import boardAt2x from '../assets/board-2x.webp';
+import boardAt1x from '../assets/board-1x.webp';
+import statsAt2x from '../assets/stats-2x.webp';
+import statsAt1x from '../assets/stats-1x.webp';
 import { landingSections } from '../model/sections';
 import { BrowserFrame, Eyebrow, Reveal, Screenshot, SectionTitle, type Shot } from './Showcase';
 
-const panels: { key: 'stats' | 'board'; icon: LucideIcon; shot: Shot; className: string; sizes: string }[] = [
+const panels: { key: 'stats' | 'board'; icon: LucideIcon; shot: Shot; className: string }[] = [
   {
     key: 'stats',
     icon: BarChart3,
-    shot: { small: statsSmall, large: statsLarge },
-    className: 'lg:col-span-7',
-    sizes: '(min-width: 1024px) 720px, 92vw',
+    shot: { x1: statsAt1x, x2: statsAt2x },
+    className: 'lg:col-span-6',
   },
   {
     key: 'board',
     icon: Megaphone,
-    shot: { small: boardSmall, large: boardLarge },
-    className: 'lg:col-span-5 lg:mt-32',
-    sizes: '(min-width: 1024px) 520px, 92vw',
+    shot: { x1: boardAt1x, x2: boardAt2x },
+    className: 'lg:col-span-6 lg:mt-28',
   },
 ];
 
@@ -45,11 +43,7 @@ export function SeasonSection() {
             <Reveal key={panel.key} delay={index * 120} className={panel.className}>
               <figure className="group">
                 <BrowserFrame className="transition duration-500 group-hover:-translate-y-1.5 group-hover:shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)]">
-                  <Screenshot
-                    shot={panel.shot}
-                    alt={t(`landing.season.${panel.key}.alt`)}
-                    sizes={panel.sizes}
-                  />
+                  <Screenshot shot={panel.shot} alt={t(`landing.season.${panel.key}.alt`)} />
                 </BrowserFrame>
                 <figcaption className="mt-6 flex gap-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
