@@ -3,46 +3,36 @@ import { useEffect, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playerCardTierStyles } from '@/features/teams/components/playerCardTiers';
 import { Shirt } from '@/features/teams/components/PlayerCard';
-import { getPositionCode, PlayerPosition, SkillAttribute } from '@/shared/domain/enums';
+import { getPositionCode, PlayerPosition } from '@/shared/domain/enums';
 import { cn } from '@/shared/lib/cn';
 import { formatRating, ratingTier, type RatingTier } from '@/shared/lib/format';
 import { prefersReducedMotion, useInView, useReducedMotion } from '../hooks/motion';
 import { landingSections } from '../model/sections';
+import { demoCard, randomCard, showcaseSkills, tierRanges, type ShowcaseCard } from '../model/showcaseCard';
 import { Eyebrow, Reveal, SectionTitle } from './Showcase';
 
-/** Everyone starts at 5.0; the demo striker's card after his teammates' votes (as in the squad screenshot). */
+/** Everyone starts at 5.0 and the votes move the card from there. */
 const START = 5;
-const card = {
-  name: 'Arda Koç',
-  number: 9,
-  overall: 8.3,
-  votes: 12,
-  skills: [
-    [SkillAttribute.Pace, 8.2],
-    [SkillAttribute.Finishing, 9.2],
-    [SkillAttribute.Passing, 5.9],
-    [SkillAttribute.Dribbling, 7.0],
-    [SkillAttribute.Defending, 3.0],
-    [SkillAttribute.Physicality, 6.9],
-  ] as const,
-};
+const PLAYER = { name: 'Emir Leylek', number: 9 };
 const COUNT_MS = 2600;
 
-/** Thresholds of `ratingTier`. */
-const SILVER_FROM = 5.5;
-const tiers: { tier: RatingTier; from: number | null; glow: string }[] = [
-  { tier: 'bronze', from: null, glow: '#c2773a' },
-  { tier: 'silver', from: SILVER_FROM, glow: '#94a3b8' },
-  { tier: 'gold', from: 7, glow: '#d4a017' },
-  { tier: 'elite', from: 8.5, glow: '#a3e635' },
+const tiers: { tier: RatingTier; glow: string }[] = [
+  { tier: 'bronze', glow: '#c2773a' },
+  { tier: 'silver', glow: '#94a3b8' },
+  { tier: 'gold', glow: '#d4a017' },
+  { tier: 'elite', glow: '#a3e635' },
 ];
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const towards = (target: number, progress: number) => START + (target - START) * progress;
 
-/** 0 → 1 while the votes are counted; restarts on `replay`. */
+/**
+ * Counts the votes into `card`: progress runs 0 → 1 once the card is on screen and again on every recount. With
+ * reduced motion a recount shows the new card at once.
+ */
 const useVoteCount = (run: boolean) => {
   const reducedMotion = useReducedMotion();
+  const [card, setCard] = useState<ShowcaseCard>(demoCard);
   const [progress, setProgress] = useState(() => (prefersReducedMotion() ? 1 : 0));
   const [round, setRound] = useState(0);
 
@@ -59,7 +49,14 @@ const useVoteCount = (run: boolean) => {
     return () => cancelAnimationFrame(frame);
   }, [run, reducedMotion, round]);
 
-  return { progress, reducedMotion, replay: () => setRound((value) => value + 1) };
+  const recount = (next: ShowcaseCard) => {
+    setCard(next);
+    if (reducedMotion) return;
+    setProgress(0);
+    setRound((value) => value + 1);
+  };
+
+  return { card, progress, recount };
 };
 
 /** Tilts the card towards the mouse and moves the light across it. */
@@ -85,10 +82,12 @@ const untilt = (event: PointerEvent<HTMLDivElement>) => {
 export function PlayerCardShowcase() {
   const { t } = useTranslation();
   const [ref, inView] = useInView<HTMLDivElement>(0.45);
-  const { progress, reducedMotion, replay } = useVoteCount(inView);
+  const { card, progress, recount } = useVoteCount(inView);
   const overall = towards(card.overall, progress);
   const tier = ratingTier(overall);
   const glow = tiers.find((item) => item.tier === tier)?.glow;
+  // The tier the votes are heading for: the picker shows it at once while the card counts up to it.
+  const targetTier = ratingTier(card.overall);
 
   return (
     <section
@@ -110,7 +109,10 @@ export function PlayerCardShowcase() {
           >
             <div
               role="img"
-              aria-label={t('landing.card.cardLabel')}
+              aria-label={t('landing.card.cardLabel', {
+                name: PLAYER.name,
+                rating: formatRating(card.overall),
+              })}
               className="relative overflow-hidden rounded-[28px] border border-white/20 p-5 text-white shadow-pop sm:p-6"
             >
               {tiers.map((item) => (
@@ -139,20 +141,22 @@ export function PlayerCardShowcase() {
               </div>
               <Shirt
                 color="#1d6fe0"
-                number={card.number}
+                number={PLAYER.number}
                 className="relative mx-auto my-5 size-24"
                 numberClassName="mt-3 text-3xl"
               />
               <div className="relative text-center font-display text-2xl font-bold tracking-wide uppercase">
-                {card.name}
+                {PLAYER.name}
               </div>
               <div className="relative mt-4 grid grid-cols-3 gap-x-3 gap-y-2 border-t border-white/15 pt-4 text-sm">
-                {card.skills.map(([attribute, value]) => (
+                {showcaseSkills.map((attribute, index) => (
                   <div key={attribute} className="flex items-baseline justify-between gap-1">
                     <span className="font-display font-semibold tracking-wide opacity-75">
                       {t(`enums.skillShort.${attribute}`)}
                     </span>
-                    <span className="font-bold tabular">{formatRating(towards(value, progress))}</span>
+                    <span className="font-bold tabular">
+                      {formatRating(towards(card.skills[index] ?? START, progress))}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -165,31 +169,41 @@ export function PlayerCardShowcase() {
           <SectionTitle id="card-title">{t('landing.card.title')}</SectionTitle>
           <p className="mt-5 max-w-xl text-lg text-muted">{t('landing.card.text')}</p>
 
-          <ol
+          <p id="card-tiers-hint" className="mt-8 text-sm text-muted">
+            {t('landing.card.tiersHint')}
+          </p>
+          <div
+            role="group"
             aria-label={t('landing.card.tiersLabel')}
-            className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            aria-describedby="card-tiers-hint"
+            className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
           >
-            {tiers.map((item) => (
-              <li
-                key={item.tier}
-                aria-current={item.tier === tier || undefined}
-                className={cn(
-                  'rounded-xl border p-3 transition duration-300',
-                  item.tier === tier ? 'border-primary bg-primary-soft' : 'border-border bg-surface',
-                )}
-              >
-                <span className={cn('block h-2 rounded-full', playerCardTierStyles[item.tier])} />
-                <div className="mt-2 font-display text-lg font-bold tracking-wide uppercase">
-                  {t(`landing.card.tiers.${item.tier}`)}
-                </div>
-                <div className="text-xs text-muted tabular">
-                  {item.from == null
-                    ? t('landing.card.below', { value: formatRating(SILVER_FROM) })
-                    : t('landing.card.from', { value: formatRating(item.from) })}
-                </div>
-              </li>
-            ))}
-          </ol>
+            {tiers.map((item) => {
+              const [min, max] = tierRanges[item.tier];
+              return (
+                <button
+                  key={item.tier}
+                  type="button"
+                  aria-pressed={item.tier === targetTier}
+                  onClick={() => recount(randomCard(tierRanges[item.tier]))}
+                  className={cn(
+                    'rounded-xl border p-3 text-left transition duration-300 hover:-translate-y-0.5 hover:border-border-strong focus-visible:ring-4 focus-visible:ring-primary-soft',
+                    item.tier === targetTier
+                      ? 'border-primary bg-primary-soft hover:border-primary'
+                      : 'border-border bg-surface',
+                  )}
+                >
+                  <span className={cn('block h-2 rounded-full', playerCardTierStyles[item.tier])} />
+                  <span className="mt-2 block font-display text-lg font-bold tracking-wide uppercase">
+                    {t(`landing.card.tiers.${item.tier}`)}
+                  </span>
+                  <span className="block text-xs text-muted tabular">
+                    {formatRating(min)}–{formatRating(max)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
           <ul className="mt-8 space-y-3">
             {(['p1', 'p2', 'p3'] as const).map((point) => (
@@ -200,17 +214,14 @@ export function PlayerCardShowcase() {
             ))}
           </ul>
 
-          {!reducedMotion && (
-            <button
-              type="button"
-              onClick={replay}
-              disabled={progress < 1}
-              className="mt-8 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold transition hover:bg-surface-2 disabled:opacity-40"
-            >
-              <RotateCcw className="size-4" />
-              {t('landing.card.replay')}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => recount(randomCard())}
+            className="mt-8 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold transition hover:bg-surface-2"
+          >
+            <RotateCcw className="size-4" />
+            {t('landing.card.replay')}
+          </button>
         </Reveal>
       </div>
     </section>
