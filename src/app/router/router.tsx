@@ -19,7 +19,7 @@ import { PublicLayout } from '../layouts/PublicLayout';
 import { RootLayout } from '../layouts/RootLayout';
 import { NotFoundPage, RouteErrorPage } from '../pages/StatusPages';
 import { AdminIndexRedirect } from './AdminIndexRedirect';
-import { GuestOnly, RequireAuth, RequirePermission } from './guards';
+import { GuestOnly, RequireAuth, RequireAuthOrLanding, RequirePermission } from './guards';
 
 /** Code-split page: each route downloads its own chunk on first visit. */
 const page = (load: () => Promise<{ default: ComponentType }>) => {
@@ -73,7 +73,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <RequireAuth />,
+        element: <RequireAuthOrLanding landing={page(() => import('@/features/landing/pages/LandingPage'))} />,
         children: [
           {
             element: <AppShell />,
