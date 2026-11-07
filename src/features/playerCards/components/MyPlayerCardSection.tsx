@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/shared/ui/States';
 import { useMyPlayerCard } from '../queries';
 import type { PlayerCardData, PlayerCardTeam } from '../types';
 import { OverallPlayerCard } from './OverallPlayerCard';
+import { SharePlayerCardButton } from './SharePlayerCardButton';
 
 const CARD_LAYOUT = 'grid gap-6 sm:grid-cols-[13rem_1fr] sm:items-center';
 
@@ -108,6 +109,7 @@ export function MyPlayerCardSection({ className }: { className?: string }) {
         icon={<IdCard />}
         title={t('playerCards.title')}
         description={t('playerCards.explanation')}
+        actions={card.data && <SharePlayerCardButton card={card.data} />}
       />
       <CardContent>
         {card.isPending ? (

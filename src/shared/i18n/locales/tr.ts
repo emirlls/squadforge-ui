@@ -957,6 +957,16 @@ export const tr = {
     noTeamsText: 'Bir takıma katıldığında takım arkadaşlarının oylarıyla kartın şekillenir.',
     notRatedTitle: 'Henüz oylanmadın',
     notRatedText: 'Teknik direktörün bir yetenek oylaması açtığında takım arkadaşlarının oyları kartına işlenir.',
+    share: {
+      button: 'Kartımı paylaş',
+      preparing: 'Hazırlanıyor…',
+      heading: 'Oyuncu kartım',
+      footer: 'Kartını takım arkadaşların belirler. Seninki kaç?',
+      text: 'SquadForge oyuncu kartım ⚽ {{url}}',
+      fileName: 'squadforge-oyuncu-kartim',
+      downloaded: 'Görsel indirildi. Instagram hikâyende ya da WhatsApp durumunda paylaşabilirsin.',
+      failed: 'Kartın görseli hazırlanamadı. Tekrar dene.',
+    },
   },
   landing: {
     nav: {

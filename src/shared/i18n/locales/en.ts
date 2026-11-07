@@ -956,6 +956,16 @@ export const en: Translation = {
     noTeamsText: 'Once you join a team, your teammates’ votes shape your card.',
     notRatedTitle: 'Not rated yet',
     notRatedText: 'When your head coach opens a skill poll, your teammates’ votes go into your card.',
+    share: {
+      button: 'Share my card',
+      preparing: 'Preparing…',
+      heading: 'My player card',
+      footer: 'Your teammates decide your card. What’s yours?',
+      text: 'My SquadForge player card ⚽ {{url}}',
+      fileName: 'squadforge-player-card',
+      downloaded: 'Image saved. Share it in your Instagram story or WhatsApp status.',
+      failed: 'The card image could not be made. Try again.',
+    },
   },
   landing: {
     nav: {
