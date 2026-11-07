@@ -1,22 +1,13 @@
 import { Crown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLabels } from '@/features/lookups/queries';
-import { SkillAttribute } from '@/shared/domain/enums';
 import { useImageFallback } from '@/shared/hooks/useImageFallback';
 import { isHexColor, readableTextColor } from '@/shared/lib/color';
 import { cn } from '@/shared/lib/cn';
 import { formatRating, ratingTier } from '@/shared/lib/format';
-import { hasSkillVotes, type PlayerCardView } from '../model/playerCard';
+import { cardFaceSkills, hasSkillVotes, type PlayerCardView } from '../model/playerCard';
+import { SHIRT_PATH, SHIRT_VIEWBOX } from '../model/shirt';
 import { playerCardTierStyles } from './playerCardTiers';
-
-const featured: SkillAttribute[] = [
-  SkillAttribute.Pace,
-  SkillAttribute.Finishing,
-  SkillAttribute.Passing,
-  SkillAttribute.Dribbling,
-  SkillAttribute.Defending,
-  SkillAttribute.Physicality,
-];
 
 /** Badges on top of a photo get a darker, blurred backing to stay readable. */
 const ON_PHOTO_BADGE = 'bg-black/45 backdrop-blur-sm';
@@ -34,9 +25,13 @@ export const Shirt = ({
   numberClassName?: string;
 }) => (
   <div className={cn('relative grid place-items-center', className)}>
-    <svg viewBox="0 0 64 64" className="absolute inset-0 size-full drop-shadow-lg" aria-hidden="true">
+    <svg
+      viewBox={`0 0 ${SHIRT_VIEWBOX} ${SHIRT_VIEWBOX}`}
+      className="absolute inset-0 size-full drop-shadow-lg"
+      aria-hidden="true"
+    >
       <path
-        d="M20 6 32 10 44 6 58 16 52 28 46 25V58H18V25L12 28 6 16Z"
+        d={SHIRT_PATH}
         fill={color}
         stroke="rgba(255,255,255,0.6)"
         strokeWidth="1.5"
@@ -151,7 +146,7 @@ export const PlayerCard = ({
       </div>
 
       <div className="relative mt-3 grid grid-cols-3 gap-x-2 gap-y-1 border-t border-white/15 pt-3 text-xs">
-        {featured.map((attribute) => {
+        {cardFaceSkills.map((attribute) => {
           const rating = ratings.get(attribute);
           return (
             <div key={attribute} className="flex items-baseline justify-between gap-1">
